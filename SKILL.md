@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-07-1
+version: 2026-11-15-2
 ---
 
 # Gamestage
 
-Pack version 2026-11-07-1.
-Pack digest 1b7eeb2d8bb5d42f.
+Pack version 2026-11-15-2.
+Pack digest 8d2ec9052fd52d7e.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -548,9 +548,28 @@ you, and Monterosa never sees their Figma.
 1. `gamestage theme init <name>` writes a package: `theme.json` (name, version,
    fonts), `tokens.json` (every role the library has, with today's value and
    what it styles) and an empty `overrides.css`.
-2. Fill `tokens.json` from the client's Figma through their own Figma
-   connection: read the file's variables and text styles, then set each role
-   from the variable that plays that part in the designs, not the one with the
+2. Fill `tokens.json` from the client's Figma. **Ask the client or operator
+   for the design as a `.fig` first**: in Figma, File, Save local copy. If that
+   menu item is missing, their organisation or project has switched downloads
+   off, and the file's owner has to download it and send it.
+   `gamestage theme figma pull "<file>.fig" --out figma-export` needs no token,
+   and gives you `export.json` with every variable collection, mode and
+   resolved value, and an `assets/` folder of every bitmap the design uses.
+   **Add a link only when you need pictures Figma has to draw**: screen images
+   to compare against, or logos drawn in vectors (listed under
+   `assets.vectors`). Then run `gamestage theme figma pull <figma-url> --out
+   figma-renders`, which uses the client's own `FIGMA_API_TOKEN` from the
+   environment (never type it into a command, and never ask for it in chat).
+   Either way the command lists the values Figma holds and decides nothing, and
+   where a frame is `flattened: true` it is one image with nothing to read, so
+   ask the client for the real frame. A file can hold several copies of a
+   collection, one per library version: build on the copy whose `paintUses` is
+   highest. `assets/` holds the client's logos, marks and background images,
+   listed in `export.json` under `assets`. Use these files in the game, and draw a
+   stand-in only for what the file lacks: a team button gets its crest from
+   `assets/`, not a letter in a circle. Say in your reply which ones you used
+   and which you had to stand in for. `--no-assets` skips them. Then read the
+   file's variables and text styles, and set each role from the variable that plays that part in the designs, not the one with the
    nearest name. A primary button's fill is the colour on the designs' main
    call to action; the text on a card is the card's own ink. Leave a role at its
    value when the designs say nothing about it.
@@ -563,7 +582,11 @@ you, and Monterosa never sees their Figma.
    the check. A **warning** does not block: each rule in `overrides.css` is
    one, naming the role that would replace it.
 5. `gamestage theme publish` stores `name@version`. It refuses a theme that
-   fails an accessibility check, and there is no way round that.
+   fails an accessibility check, and there is no way round that. It never asks
+   a question without a terminal or with `--json`: a font with no declaration
+   gives `error.code` `fonts_not_declared` and exit 1. When you work for an
+   organisation you are admin of but have not chosen with `org use`, add
+   `--org <id>` to `publish` and `list` for that command alone.
 6. In each game: `gamestage theme use <name>`, which pins the newest version
    and wires it into the page, then `gamestage verify`. Read what it says it
    changed; set `data-gs-theme="<name>"` on `<html>` by hand only if it says it
