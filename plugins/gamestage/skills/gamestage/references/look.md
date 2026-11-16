@@ -1,6 +1,6 @@
 # Look and assets
 
-Part of the Gamestage skill, pack version 2026-11-15-2. Read it before you build or restyle the interface, or draw any asset.
+Part of the Gamestage skill, pack version 2026-11-15-4. Read it before you build or restyle the interface, or draw any asset.
 
 ## Ask how the game should look, when you are building its interface
 
@@ -63,7 +63,37 @@ own, and the game uses Gamestage UI.** A theme is the client's colours, type,
 corners and fonts as Gamestage UI token values, kept privately for their org
 and pinned by each game to one exact version, so changing the theme restyles no
 live game until that game moves to the new version. Their people make it, with
-you, and Monterosa never sees their Figma.
+you.
+
+**Offer the draft first, when the person is an organisation admin.**
+`gamestage theme draft <figma-url | file.fig>` reads Figma on their machine
+(a `.fig` needs no token; a link uses `FIGMA_API_TOKEN` from the environment,
+never an argument) and sends Gamestage only the values, where a model maps
+each onto a Gamestage UI role and the library's own check drops anything that
+fails. It prints one line per role (the Figma value and why), what no role
+covers, and a Stage link that draws the draft on real components. Then:
+
+* `gamestage theme revise <draft> "<what should change>"` for each thing the
+  person says is wrong, in their words; `--to <n>` goes back a revision.
+* `gamestage theme from-draft <draft>` writes `theme.json` and `tokens.json`;
+  add the fonts the draft names (see below), then `theme check`.
+* **Stop for the person before `theme publish`.** Show them the Stage link and
+  the mapping; publishing stays theirs to choose.
+
+**In a chat with the Gamestage connector and no terminal**, read Figma with
+your own Figma access into the same shape (`export.json`, schema version 1),
+then call `create_theme_draft` with it, `get_theme_draft` to draw the draft on
+real components in the chat, and `revise_theme_draft` with the person's words.
+Never ask for a Figma token in the chat and never put one in a tool call: the
+connector refuses an export that holds one.
+
+Say plainly that the values go to Gamestage and a model there, and offer the
+steps below instead if the person would rather nothing left their machine. If
+`theme draft` is refused with `drafts_unavailable` or `model_unavailable`,
+use the steps below; do not retry. [Draft a theme from Figma](/docs/theme-from-figma)
+is the guide to share.
+
+To make a theme by hand:
 
 1. `gamestage theme init <name>` writes a package: `theme.json` (name, version,
    fonts), `tokens.json` (every role the library has, with today's value and
