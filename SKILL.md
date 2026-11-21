@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-15-4
+version: 2026-11-20-1
 ---
 
 # Gamestage
 
-Pack version 2026-11-15-4.
-Pack digest 7047852b70332895.
+Pack version 2026-11-20-1.
+Pack digest 3953b87067be280a.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -566,6 +566,15 @@ then call `create_theme_draft` with it, `get_theme_draft` to draw the draft on
 real components in the chat, and `revise_theme_draft` with the person's words.
 Never ask for a Figma token in the chat and never put one in a tool call: the
 connector refuses an export that holds one.
+
+The connector also reads the organisation's published themes: `list_themes`
+lists every theme and version and which version the customer approved, and
+`get_theme` shows one version. `approve_theme` records the customer's sign-off
+of a published version, after which `theme-<name>@approved` serves it. Call it
+only when the person tells you the customer approved that version, with a
+`note` saying where the sign-off came from, such as "Harbour brand team, email
+of 3 Dec". Never approve on your own judgement. In a terminal the same is
+`gamestage theme approve <name@version> --note "<text>"`.
 
 Say plainly that the values go to Gamestage and a model there, and offer the
 steps below instead if the person would rather nothing left their machine. If
