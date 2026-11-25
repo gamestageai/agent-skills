@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-20-1
+version: 2026-11-24-2
 ---
 
 # Gamestage
 
-Pack version 2026-11-20-1.
-Pack digest 3953b87067be280a.
+Pack version 2026-11-24-2.
+Pack digest 3f1d03db7211bd53.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -393,6 +393,13 @@ other things and no `index.html`; `--json` reports it as `directory`, so work
 there. Pass `--here` to write into the current folder regardless. Pass
 `--brand` and `--privacy-url` when the developer has said who runs the game,
 or `verify` and `deploy` will ask for them later.
+
+`create --format place` refuses: place has no starter page yet. Write
+`gamestage.yaml` by hand, with `archetype: place` under `backend:` and
+`container_label` under `experience:` for what a producer calls a card, and
+bring your own page. Deploy before anyone writes a card in Studio: the deploy
+gives the producer the place boxes. Optional boxes, such as wildcards or a new
+card, appear only once the page uses them.
 
 Ask it plainly: which of these, and what is the game about. Then build.
 
@@ -940,6 +947,13 @@ agent  12  confirm a fan can play          a real browser
 human  13  operate the live game           Monterosa Studio
 ```
 
+**Some organisations have a Gamestage Space of their own.** Monterosa gives you
+its address. Point every command at it with `GAMESTAGE_CONTROL_URL=<address>`.
+Your sign-in carries over, but signing in there gives you no workspace of your
+own: a Monterosa operator makes the organisation's team workspace and names its
+owner, and only that owner can invite people. Run `gamestage login` to see
+which workspace you are in.
+
 **Steps 3 to 7 need no account, apart from 5a, 5e and 5f, so get on with
 them.** Do not stop partway through a migration to ask whether the developer
 has signed in for these.
@@ -1087,10 +1101,10 @@ issuer and JWKS in the manifest and the Engine validates the token the
 creator's own login system already gives them. Gamestage ships no identity
 provider at any plan.
 
-That identified-player route is proved by the shared validator. On a deployed
-game it needs the issuer and keys configured
-on that deployment, which Monterosa sets: do not tell a developer identified
-play works on their deployment unless you know that has been configured.
+Where fans sign in, write `identity:` in `gamestage.yaml`: `provider: jwt`, a
+`jwt:` block with `jwks_uri`, `player_id_claim` if the id is not in `sub`, and
+`issuer` only if tokens carry one. Check a block `create` proposed with the
+developer, and ask whether this deploy takes dev or production keys.
 
 **`verify` is the arbiter. Your own reading of the code is not.** When a browser
 is available it makes a real play. A status code, a green build and a page that
@@ -1750,7 +1764,11 @@ code.
 policy (`privacy_policy_url`, https). `verify` fails and `deploy` refuses
 while either is empty. Never invent either one. Monterosa's name and a
 monterosa.co privacy policy belong only to Monterosa's own games, and `verify`
-and `deploy` refuse them on any other.
+and `deploy` refuse them on any other. `deploy` also opens the page in a
+browser and refuses unless a fresh fan sees the banner, which appears once the
+page loads the client and calls `start()`. The exception is an organisation
+whose own app asks fans for consent: there the game draws no banner, and
+`create` says so.
 
 ```js
 const game = await gamestage.start({
@@ -1866,6 +1884,86 @@ what happened, including open issues: the record is the developer's, it shows
 on the game's page in Stage, and it never affects `verify`, `deploy` or the
 build stage, so there is nothing to gain by rounding it up. Fields:
 `https://gamestage.ai/docs/app-manifest.md`.
+
+## Set a game up for launch from the first day
+
+A game going in front of a customer's fans needs the same things in place
+every time, and each one is cheaper at the start than in launch week. Raise
+them when the developer starts a game for a customer, not when they ask to go
+live.
+
+**At kick-off, ask five things.**
+
+1. How fans sign in, and whether you can have test accounts or a test key set,
+   so `verify` and QA can play as a signed-in fan.
+2. Where the game will be embedded, such as the customer's site or their apps,
+   and whether you can test there before launch.
+3. Whether the game collects personal data, such as a form or a registration.
+   If it does, put a privacy review in the plan.
+4. The busiest the customer expects it to be, so the load test has a target.
+5. Whether the customer gets the data or a dashboard, and from when, so the
+   production data pipeline is in the plan.
+
+**Set up the repo before the first screen.**
+
+- **Branches:** `develop` for work, a protected `main`, a branch per release,
+  and protected `v*` tags. Only a tag reaches production.
+- **Merging:** nothing merges with a failing pipeline. In GitLab that is
+  "Pipelines must succeed"; in GitHub, a required status check.
+- **CI:** a file that runs the unit tests and a Playwright test that plays one
+  full round, on every merge request.
+- **Scans:** secret detection on every push, plus scheduled scans of the dev
+  game: a ZAP baseline daily and Nuclei weekly.
+
+**Write the end-to-end test with the first screen**, and extend it as screens
+are added.
+
+**Before the first release:**
+
+- **Checks:** run the four checks in "Offer the accessibility, security,
+  secrets and privacy checks" on the whole game, each recorded under
+  `assurance:`, then a code review and a simplification pass (in Claude Code,
+  `/code-review` and `/simplify`). They are required before a first release,
+  not offers.
+- **QA:** test where fans will play, on the customer's site and apps, signed in.
+  Dev alone does not count.
+- **Late scope:** a form, registration or other personal data added after
+  kick-off reopens the privacy review before it ships.
+
+**Release by script, and roll back by script.** The release script deploys a
+protected tag only once its pipeline has passed, and records the version it
+deployed. Rollback redeploys the previous tag. Try both on dev before launch.
+
+**Load test on a copy of the game, never the live one.**
+
+- **Set-up:** deploy a separate load game and tag every request
+  `x-gamestage-test: 1`, so nothing reaches a leaderboard or the customer's
+  data.
+- **Running it:** run from a machine in the cloud. Ask whoever runs the Space
+  to raise its per-address rate limits for the run, and reset them afterwards.
+- **Afterwards:** archive the load game and remove its data before the
+  reporting export next reads it. Write down the infrastructure tested and how
+  production differs.
+
+**Go-live checklist, with whoever runs the Space.**
+
+- **Monitoring:** a Slack channel for the Space, with alarms and the dashboard
+  on.
+- **Paging:** on production only, agreed with support before the first
+  production deploy.
+- **Spaces:** a staging Space before production, with reserved concurrency on
+  the Player API sized from the load test.
+- **Production deploy path:** written down: what the Space's owner fills in
+  (account, certificate, secrets), who runs the deploy, and from which tag.
+- **Embed:** read the customer's live page and confirm it loads the production
+  host with the right project and event.
+- **Support:** how-to guides handed to support, covering where everything is,
+  how to check the game is up, how to roll back and who to escalate to. Support
+  write the runbook.
+
+**A week before launch, review readiness.** Go through everything above. Give
+each item a status (done, partial or blocked), and give each gap an owner and a
+date. Make the go or no-go call from that review, not on launch day.
 
 ## Put the leaderboard on a screen a crowd can see
 

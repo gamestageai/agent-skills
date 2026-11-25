@@ -1,6 +1,6 @@
 # Consent, measurement and checks
 
-Part of the Gamestage skill, pack version 2026-11-20-1. Read it before the game records anything, before its first deploy, and before you call it finished.
+Part of the Gamestage skill, pack version 2026-11-24-2. Read it before the game records anything, before its first deploy, and before you call it finished.
 
 ## Name the four moments worth measuring, and nothing else
 
@@ -64,7 +64,11 @@ code.
 policy (`privacy_policy_url`, https). `verify` fails and `deploy` refuses
 while either is empty. Never invent either one. Monterosa's name and a
 monterosa.co privacy policy belong only to Monterosa's own games, and `verify`
-and `deploy` refuse them on any other.
+and `deploy` refuse them on any other. `deploy` also opens the page in a
+browser and refuses unless a fresh fan sees the banner, which appears once the
+page loads the client and calls `start()`. The exception is an organisation
+whose own app asks fans for consent: there the game draws no banner, and
+`create` says so.
 
 ```js
 const game = await gamestage.start({

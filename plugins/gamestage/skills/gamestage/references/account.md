@@ -1,6 +1,6 @@
 # Account, sign-in and handoffs
 
-Part of the Gamestage skill, pack version 2026-11-20-1. Read it when a command needs an account, refuses, or needs a person to approve something.
+Part of the Gamestage skill, pack version 2026-11-24-2. Read it when a command needs an account, refuses, or needs a person to approve something.
 
 ## Where the account sits in the journey
 
@@ -35,6 +35,13 @@ agent  11  publish                         gamestage deploy                  app
 agent  12  confirm a fan can play          a real browser
 human  13  operate the live game           Monterosa Studio
 ```
+
+**Some organisations have a Gamestage Space of their own.** Monterosa gives you
+its address. Point every command at it with `GAMESTAGE_CONTROL_URL=<address>`.
+Your sign-in carries over, but signing in there gives you no workspace of your
+own: a Monterosa operator makes the organisation's team workspace and names its
+owner, and only that owner can invite people. Run `gamestage login` to see
+which workspace you are in.
 
 **Steps 3 to 7 need no account, apart from 5a, 5e and 5f, so get on with
 them.** Do not stop partway through a migration to ask whether the developer

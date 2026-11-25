@@ -1,6 +1,6 @@
 # Choosing and designing the game
 
-Part of the Gamestage skill, pack version 2026-11-20-1. Read it before you suggest a format, build a new game, or add rounds and reasons to come back.
+Part of the Gamestage skill, pack version 2026-11-24-2. Read it before you suggest a format, build a new game, or add rounds and reasons to come back.
 
 ## Ask what the game is before you build one
 
@@ -37,6 +37,13 @@ other things and no `index.html`; `--json` reports it as `directory`, so work
 there. Pass `--here` to write into the current folder regardless. Pass
 `--brand` and `--privacy-url` when the developer has said who runs the game,
 or `verify` and `deploy` will ask for them later.
+
+`create --format place` refuses: place has no starter page yet. Write
+`gamestage.yaml` by hand, with `archetype: place` under `backend:` and
+`container_label` under `experience:` for what a producer calls a card, and
+bring your own page. Deploy before anyone writes a card in Studio: the deploy
+gives the producer the place boxes. Optional boxes, such as wildcards or a new
+card, appear only once the page uses them.
 
 Ask it plainly: which of these, and what is the game about. Then build.
 
