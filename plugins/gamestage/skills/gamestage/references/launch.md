@@ -1,6 +1,6 @@
 # Launching a customer's game
 
-Part of the Gamestage skill, pack version 2026-11-27-1. Read it when the game is for a customer: at kick-off, before its first release, before it goes live, and when its stakeholders review a build or you are asked to work through their comments.
+Part of the Gamestage skill, pack version 2026-11-27-2. Read it when the game is for a customer: at kick-off, before its first release, before it goes live, and when its stakeholders review a build or you are asked to work through their comments.
 
 ## Set a game up for launch from the first day
 
@@ -84,7 +84,7 @@ date. Make the go or no-go call from that review, not on launch day.
 
 ## Work through the comments on a game's review page
 
-A game's stakeholders, such as a producer, the client or a colleague, review a
+A game's stakeholders, such as the client or the Monterosa team, review a
 build on its review page: they play it on gamestage.ai and leave comments with
 their name, without an account. Each comment arrives with the state they were
 in: the build that was deployed, the client version, the round, the frame and

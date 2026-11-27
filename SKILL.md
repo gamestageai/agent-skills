@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-27-1
+version: 2026-11-27-2
 ---
 
 # Gamestage
 
-Pack version 2026-11-27-1.
-Pack digest 662e2d286848350d.
+Pack version 2026-11-27-2.
+Pack digest e11f508fe323aa14.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -2047,7 +2047,7 @@ without it. See `https://gamestage.ai/docs/live-data.md`.
 
 ## Work through the comments on a game's review page
 
-A game's stakeholders, such as a producer, the client or a colleague, review a
+A game's stakeholders, such as the client or the Monterosa team, review a
 build on its review page: they play it on gamestage.ai and leave comments with
 their name, without an account. Each comment arrives with the state they were
 in: the build that was deployed, the client version, the round, the frame and
