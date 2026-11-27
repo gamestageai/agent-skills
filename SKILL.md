@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-27-2
+version: 2026-11-27-3
 ---
 
 # Gamestage
 
-Pack version 2026-11-27-2.
-Pack digest e11f508fe323aa14.
+Pack version 2026-11-27-3.
+Pack digest 6df1f2803e85b205.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -2048,17 +2048,29 @@ without it. See `https://gamestage.ai/docs/live-data.md`.
 ## Work through the comments on a game's review page
 
 A game's stakeholders, such as the client or the Monterosa team, review a
-build on its review page: they play it on gamestage.ai and leave comments with
-their name, without an account. Each comment arrives with the state they were
+build on its review page: they play it on gamestage.ai and leave comments,
+without a Gamestage account. Each comment arrives with the state they were
 in: the build that was deployed, the client version, the round, the frame and
 its size, the browser, and how long they had played. They are about this game,
 and only its workspace reads them. `gamestage issue` and `gamestage suggest`
 are for telling Monterosa about Gamestage itself.
 
-**Share the link when the developer wants a build looked at.** `gamestage
-feedback link <game>` prints it, creating it the first time. Tell the developer
-that anybody holding the link can comment, so it goes only to the game's
-stakeholders.
+**Invite the reviewers when the developer wants a build looked at.** A review
+link is invite-only: it works for the people the developer invites, each by
+name and email, and each gets their own one-time link that signs them in for
+60 days. Ask the developer who should review, then:
+
+```
+npx gamestage feedback invite <game> nora@club.example --name "Nora"
+npx gamestage feedback invites <game>       # who is invited, and who has joined
+npx gamestage feedback remove <game> nora@club.example
+```
+
+Removing a reviewer stops their link at once. A reviewer whose link stopped
+working asks for a new one on the review page; you do not need to resend it.
+`gamestage feedback link <game> --open` lets anybody holding the link comment
+with their name instead; suggest it only if the developer asks for a link they
+can share in a meeting, and say that anyone it reaches can comment.
 
 **Read the comments when the developer asks you to work through feedback, fix
 review comments, or what people said about the game**, and offer to when a
