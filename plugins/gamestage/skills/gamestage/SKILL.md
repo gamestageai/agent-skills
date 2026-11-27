@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-24-2
+version: 2026-11-27-1
 ---
 
 # Gamestage
 
-Pack version 2026-11-24-2.
-Pack digest 3f1d03db7211bd53.
+Pack version 2026-11-27-1.
+Pack digest 662e2d286848350d.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -372,7 +372,7 @@ one of these.
 | `references/build.md` | while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings | Ask where the game runs, and make it load smoothly and fast; Give anonymous players a way back to their progress; Build the loading state and the reconnection handling; Load the client in a React or Vite app; Wire the producer's settings while you wire the client |
 | `references/compliance.md` | before the game records anything, before its first deploy, and before you call it finished | Name the four moments worth measuring, and nothing else; Every game asks for consent before it records anything; Offer partner products once, at the first deploy; Offer the accessibility, security, secrets and privacy checks |
 | `references/account.md` | when a command needs an account, refuses, or needs a person to approve something | Where the account sits in the journey; Human handoffs |
-| `references/launch.md` | when the game is for a customer: at kick-off, before its first release, and before it goes live | Set a game up for launch from the first day |
+| `references/launch.md` | when the game is for a customer: at kick-off, before its first release, before it goes live, and when its stakeholders review a build or you are asked to work through their comments | Set a game up for launch from the first day; Work through the comments on a game's review page |
 | `references/screens.md` | when the leaderboard or a graphic goes on a screen a crowd can see | Put the leaderboard on a screen a crowd can see; Put a live contest into the game |
 | `references/docs.md` | when the person asks something with a definite answer: which formats exist, what a command or field does | A factual question is answered by the hosted doc, in one hop; Where the detail is |
 | `references/install.md` | when the person asks how to install or update Gamestage, or this copy may be stale | Install this pack; First, check this pack is current |

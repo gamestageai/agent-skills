@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-24-2
+version: 2026-11-27-1
 ---
 
 # Gamestage
 
-Pack version 2026-11-24-2.
-Pack digest 3f1d03db7211bd53.
+Pack version 2026-11-27-1.
+Pack digest 662e2d286848350d.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -2044,6 +2044,56 @@ it in the edition's **Live contest** in Studio. `live list`, `live pause <id>`,
 `live play <id>` and `live stop <id>` control it. Live data is open to Monterosa workspaces today, and a deploy from
 any other is refused with `live_not_enabled`: say so plainly and offer the game
 without it. See `https://gamestage.ai/docs/live-data.md`.
+
+## Work through the comments on a game's review page
+
+A game's stakeholders, such as a producer, the client or a colleague, review a
+build on its review page: they play it on gamestage.ai and leave comments with
+their name, without an account. Each comment arrives with the state they were
+in: the build that was deployed, the client version, the round, the frame and
+its size, the browser, and how long they had played. They are about this game,
+and only its workspace reads them. `gamestage issue` and `gamestage suggest`
+are for telling Monterosa about Gamestage itself.
+
+**Share the link when the developer wants a build looked at.** `gamestage
+feedback link <game>` prints it, creating it the first time. Tell the developer
+that anybody holding the link can comment, so it goes only to the game's
+stakeholders.
+
+**Read the comments when the developer asks you to work through feedback, fix
+review comments, or what people said about the game**, and offer to when a
+review link exists and you are about to deploy:
+
+```
+npx gamestage feedback list <game> --json
+```
+
+Then for each open comment:
+
+1. **Check it still applies.** If `capture.build` differs from the build now
+   deployed, the comment was left on an older build and may already be fixed.
+   Look before you change anything.
+2. **See what they saw.** Open `capture.playUrl` at `capture.viewport`'s width
+   and height, on the round in `capture.round`. A comment that names a phone
+   frame is a phone layout until proved otherwise.
+3. **Fix it, run `gamestage verify`, and deploy.** Several comments can go in
+   one deploy.
+4. **Mark it once the fix is live**, never before: the stakeholder reads your
+   note on the review page and checks it against the deployed game.
+
+```
+npx gamestage feedback fixed <game> <id> "The square now marks when the safety car comes out."
+```
+
+Write the note for the stakeholder, in their words rather than the code's.
+**Ask the developer before you decline a comment**, because a decline is a
+decision about what the game will be, and give the reason in the note:
+`gamestage feedback declined <game> <id> "<why>"`. A comment that asks for
+something new rather than reporting a fault is the developer's or their
+client's to decide, so list it for them rather than building it.
+
+When you finish, tell the developer which comments you fixed, which you left
+open and why, and which need their decision, each as one line they can answer.
 
 ## Human handoffs
 
