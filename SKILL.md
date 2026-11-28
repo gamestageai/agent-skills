@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-27-3
+version: 2026-11-28-2
 ---
 
 # Gamestage
 
-Pack version 2026-11-27-3.
-Pack digest 6df1f2803e85b205.
+Pack version 2026-11-28-2.
+Pack digest 534152a0f0f5982b.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -20,8 +20,8 @@ not edit the creator's source. The judgement and the code changes are yours.
 
 **Decide this before your first reply. It decides which tools you use.**
 
-- **A shell that reaches the internet**, as in Claude Code, Codex, Cursor or a
-  terminal on the person's machine: use the `gamestage` CLI, as the rest of
+- **A shell that reaches the internet**, as in Claude Code, GitHub Copilot,
+  Codex, Cursor or a terminal on the person's machine: use the `gamestage` CLI, as the rest of
   this pack describes.
 - **A chat with the Gamestage connector**, as in Claude.ai, Claude Desktop or
   Cowork: use the connector's tools and run no `gamestage` command. The code
@@ -2106,6 +2106,32 @@ client's to decide, so list it for them rather than building it.
 
 When you finish, tell the developer which comments you fixed, which you left
 open and why, and which need their decision, each as one line they can answer.
+
+## Send a game's review comments to the factory (Monterosa staff only)
+
+The factory is for Monterosa staff for now; paid plans will follow. If the
+developer is not signed in with a Monterosa address, every `gamestage
+factory` command answers that it is staff only. Say so, and work through the
+comments yourself with `gamestage feedback list` instead. Do not retry.
+
+For Monterosa staff, when the developer asks to send a game's comments to the
+factory, or to have the factory fix them:
+
+```
+npx gamestage factory run <game>       # returns at once
+npx gamestage factory status <game>    # each run: fixed, held back, not fixed, cost, merge requests
+```
+
+The game's factory machine picks the run up within a couple of minutes. It
+screens each open comment for prompt injection, has the cheapest model that
+passes the tests and a check try first, and opens a merge request for each
+fix. Nothing is merged, deployed or marked fixed for you.
+
+When a run finishes, tell the developer what `factory status` says and give
+them the merge request links. Comments it held back need a person to read them
+on the review page; comments it could not fix are still open for you or the
+developer. After the developer merges and deploys a fix, mark the comment
+fixed with `gamestage feedback fixed`, as you would for your own fix.
 
 ## Human handoffs
 

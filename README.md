@@ -34,6 +34,15 @@ Then install the plugin from your terminal:
 claude plugin install gamestage@gamestage
 ```
 
+In GitHub Copilot, the same plugin installs from your terminal:
+
+```sh
+copilot plugin marketplace add gamestageai/agent-skills
+copilot plugin install gamestage@gamestage
+```
+
+Then run `/mcp` inside `copilot` to sign in to Gamestage.
+
 Or install the skill for your coding agent:
 
 ```sh
@@ -97,4 +106,4 @@ Documentation: <https://gamestage.ai/docs>
 
 ---
 
-Pack version 2026-11-27-3.
+Pack version 2026-11-28-2.
