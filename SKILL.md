@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-28-2
+version: 2026-11-28-6
 ---
 
 # Gamestage
 
-Pack version 2026-11-28-2.
-Pack digest 534152a0f0f5982b.
+Pack version 2026-11-28-6.
+Pack digest ae2c97ad57288ce9.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -267,8 +267,14 @@ customer's app, the context wins; on what Gamestage requires (the Engine owns
 the answers, consent, `verify`), this skill wins. If there is none, carry on.
 A chat with the connector has no tool for it yet, so skip it there.
 
+**Always ask where the game runs, with the format and name**: full screen on a phone, fitted in a widget or card, or a big display run by Monterosa Screens. If `create` lists the organisation's placements, ask the person which and pass `--placement <name>`; otherwise pass `--host` (table in "Ask where the game runs").
+
 **If the organisation has starters, start from one** (`gamestage org starter list`,
 then `create --starter <name>`), and say which one you used. If `create` names several, ask which. Pick a format the list says it plays: `create` refuses any other.
+
+**Read `advice` in every answer** (each `--json` reply and connector result): act on each item with the command it gives, or tell the person why not. `gamestage advice` lists them all again.
+
+**If the organisation has a published theme, wear it** (`gamestage theme list`, `theme use <name>`), and never invent a palette.
 
 **Start from `gamestage create` and from nothing else**, with or without your
 organisation's starter. The games on gamestage.ai are Monterosa's, not templates:
@@ -823,6 +829,21 @@ Recommend in this order, and say why:
 that never refreshes: an FPL game built that way is wrong after the next
 gameweek. Switch the source on instead.
 
+**Use ESPN's player photos and team logos in development.** For a game about
+players or teams in the NBA, WNBA, NFL, MLB or NHL, switch ESPN on for that
+league and build with its pictures from the start: every player has a photo
+and every team a logo, and colours where ESPN gives them. Never write an
+ESPN address into the page. A round worked out from the dataset carries them
+as `challenge.images` (photo by board name), `challenge.teams` and
+`challenge.team_details` (`name`, `logo`, `color`, `alternate_color` by team);
+read them from there. A photo that gives the answer away, such as a mystery
+player's, goes in the guess round's "Player from the dataset" box in Studio,
+and the Engine hands it to each fan only once they finish, as
+`progress.picture`. Tell the developer once, in a sentence, that ESPN is
+unofficial, so the pictures are for development and not for launch without
+the owner's permission. `content/docs/data-sources.md`, "Show player photos
+and team logos", has the fields.
+
 **Then give the game its dataset, and its rounds.** Put the dataset's name in
 `gamestage.settings.json` as `"reference_url": "fpl-premier-league"`; the next
 deploy writes it into the game's Studio project, which is where a game reads
@@ -1141,12 +1162,20 @@ choices:
 
 | Where it runs | `--host` | What they get by default |
 | --- | --- | --- |
-| Full screen, from a carousel, a Hub or a link | `fullscreen` | a `screen` game that fills the phone |
-| A card in an article that opens full screen | `article-launch` | `launch` |
-| A box inside an article | `article-embed` | `card` |
-| Inside their own native app, in a web view | `app-webview` | a `screen` game that fills the phone |
+| Full screen: opened full screen, from a carousel, a Hub or a link | `fullscreen` | a `screen` game that fills the phone |
+| Article, opening full screen: a card in an article that opens the game full screen over it | `article-launch` | `launch` |
+| Article embed: a box inside an article, played where it sits | `article-embed` | `card` |
+| Web view in a native app: inside a club's or publisher's own app, in a web view | `app-webview` | a `screen` game that fills the phone |
+| Monterosa Screens: a TV display in a venue or a dashboard, run by Monterosa Screens, Monterosa's TV app | `monterosa-screens` | a `display` game, 1920x1080 landscape |
 
 Then pass it: `gamestage create --name "…" --format hunt --host app-webview`.
+
+**When the organisation names placements, pass `--placement <name>` instead.**
+A placement is a host, a layout, the widths the host gives the game and the
+room it draws over it (a close button at the top, the phone's home bar at the
+bottom). `create` writes it into `gamestage.yaml` under `experience.placement`,
+and `verify` measures the game at those widths and warns about any control
+under those insets. Keep buttons out of the insets.
 
 **`gamestage deploy` minifies the game's own scripts, styles and pages** and
 removes their comments on the way up, names unchanged, so write readable,
@@ -1164,6 +1193,12 @@ advice, and `docs/layout-and-loading` is the chapter to point them at.
 **Build for the layout you chose.** A `screen` game fits 360×640, 390×844 and
 landscape without the page scrolling; if a list must scroll, it scrolls inside
 the game. `verify` measures this and warns.
+
+**A `display` game is for a room, not a hand.** It is laid out at 1920×1080
+landscape and shown at 3840×2160 on a 4K screen, so size it in relative units.
+No text below 28px at 1920 wide, nothing that waits for a tap, and nothing said
+only by sound. Always write the product's name as Monterosa Screens. `verify`
+renders it at both sizes and names text below the floor.
 
 **A game that needs the phone held sideways says so.** Most fans hold a phone
 upright and do not turn it unless asked. Prefer a design that plays upright.
@@ -1224,20 +1259,23 @@ the match as a thin strip with unreadable text and no hint to turn the phone.
    dialog opens, push a history entry, and on `popstate` close it, so back
    takes the fan out of How to play rather than out of the game.
 
-**Every scaffold from `create` opens on an intro screen**: a full-screen
-gradient, the game's name in its own font, a progress bar, then a Play button.
-You do not build this; call `gamestageReady()` correctly and it appears. Pass
-`{ resume: true }` when the fan has a round in progress (button reads
-"Continue") and `{ failed: true }` when the game could not load (shows the
-error state and a retry button). Wait for `window.gamestageStart` or the
+**Every scaffold from `create` opens straight on its round**: the game's
+colours from the first frame, its name in its own font over a thin moving line
+only if the load takes longer than about 300 milliseconds, then the board. No
+Play button by default. You do not build this; call `gamestageReady()`
+correctly and it happens. Pass `{ resume: true }` when the fan has a round in
+progress and `{ failed: true }` when the game could not load (shows the error
+state and a retry button). Wait for `window.gamestageStart` or the
 `gamestage:start` event before opening anything that asks the fan something,
-such as How to play: the tap on Play is what unlocks sound and starts the
-game. **A `layout: card` game has no intro and no Play**: it shows a small
-progress bar, starts as soon as `gamestageReady()` is called (so
-`gamestageStart` resolves without a tap), and unlocks sound on the fan's first
-touch inside the box. Its colours and words are the game's Brand and Wording settings in
-Studio (`title_font`, `logo_text`, `splash_gradient_start` and the rest); see
-`docs/layout-and-loading` for the full list.
+such as How to play. **A Play button is a producer's switch**: Studio's "Wait
+for Play before starting" (`splash_start_gate`) brings it back for a game
+where starting must be the fan's act, such as a round with a clock; then the
+tap on Play starts the game and unlocks sound. Without it, sound unlocks on
+the fan's first touch. **A `layout: card` game never shows the name or Play**,
+and starts as soon as `gamestageReady()` is called. The colours and words are
+the game's Brand and Wording settings in Studio (`title_font`, `logo_text`,
+`splash_gradient_start` and the rest); see `docs/layout-and-loading` for the
+full list.
 
 **Load fast.** `verify` loads the game on a mid-range phone over 4G and warns
 when it goes over its layout's budget: for a `screen` game, 350 KB of

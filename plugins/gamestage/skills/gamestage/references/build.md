@@ -1,6 +1,6 @@
 # Building the page
 
-Part of the Gamestage skill, pack version 2026-11-28-2. Read it while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings.
+Part of the Gamestage skill, pack version 2026-11-28-6. Read it while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings.
 
 ## Ask where the game runs, and make it load smoothly and fast
 
@@ -11,12 +11,20 @@ choices:
 
 | Where it runs | `--host` | What they get by default |
 | --- | --- | --- |
-| Full screen, from a carousel, a Hub or a link | `fullscreen` | a `screen` game that fills the phone |
-| A card in an article that opens full screen | `article-launch` | `launch` |
-| A box inside an article | `article-embed` | `card` |
-| Inside their own native app, in a web view | `app-webview` | a `screen` game that fills the phone |
+| Full screen: opened full screen, from a carousel, a Hub or a link | `fullscreen` | a `screen` game that fills the phone |
+| Article, opening full screen: a card in an article that opens the game full screen over it | `article-launch` | `launch` |
+| Article embed: a box inside an article, played where it sits | `article-embed` | `card` |
+| Web view in a native app: inside a club's or publisher's own app, in a web view | `app-webview` | a `screen` game that fills the phone |
+| Monterosa Screens: a TV display in a venue or a dashboard, run by Monterosa Screens, Monterosa's TV app | `monterosa-screens` | a `display` game, 1920x1080 landscape |
 
 Then pass it: `gamestage create --name "…" --format hunt --host app-webview`.
+
+**When the organisation names placements, pass `--placement <name>` instead.**
+A placement is a host, a layout, the widths the host gives the game and the
+room it draws over it (a close button at the top, the phone's home bar at the
+bottom). `create` writes it into `gamestage.yaml` under `experience.placement`,
+and `verify` measures the game at those widths and warns about any control
+under those insets. Keep buttons out of the insets.
 
 **`gamestage deploy` minifies the game's own scripts, styles and pages** and
 removes their comments on the way up, names unchanged, so write readable,
@@ -34,6 +42,12 @@ advice, and `docs/layout-and-loading` is the chapter to point them at.
 **Build for the layout you chose.** A `screen` game fits 360×640, 390×844 and
 landscape without the page scrolling; if a list must scroll, it scrolls inside
 the game. `verify` measures this and warns.
+
+**A `display` game is for a room, not a hand.** It is laid out at 1920×1080
+landscape and shown at 3840×2160 on a 4K screen, so size it in relative units.
+No text below 28px at 1920 wide, nothing that waits for a tap, and nothing said
+only by sound. Always write the product's name as Monterosa Screens. `verify`
+renders it at both sizes and names text below the floor.
 
 **A game that needs the phone held sideways says so.** Most fans hold a phone
 upright and do not turn it unless asked. Prefer a design that plays upright.
@@ -94,20 +108,23 @@ the match as a thin strip with unreadable text and no hint to turn the phone.
    dialog opens, push a history entry, and on `popstate` close it, so back
    takes the fan out of How to play rather than out of the game.
 
-**Every scaffold from `create` opens on an intro screen**: a full-screen
-gradient, the game's name in its own font, a progress bar, then a Play button.
-You do not build this; call `gamestageReady()` correctly and it appears. Pass
-`{ resume: true }` when the fan has a round in progress (button reads
-"Continue") and `{ failed: true }` when the game could not load (shows the
-error state and a retry button). Wait for `window.gamestageStart` or the
+**Every scaffold from `create` opens straight on its round**: the game's
+colours from the first frame, its name in its own font over a thin moving line
+only if the load takes longer than about 300 milliseconds, then the board. No
+Play button by default. You do not build this; call `gamestageReady()`
+correctly and it happens. Pass `{ resume: true }` when the fan has a round in
+progress and `{ failed: true }` when the game could not load (shows the error
+state and a retry button). Wait for `window.gamestageStart` or the
 `gamestage:start` event before opening anything that asks the fan something,
-such as How to play: the tap on Play is what unlocks sound and starts the
-game. **A `layout: card` game has no intro and no Play**: it shows a small
-progress bar, starts as soon as `gamestageReady()` is called (so
-`gamestageStart` resolves without a tap), and unlocks sound on the fan's first
-touch inside the box. Its colours and words are the game's Brand and Wording settings in
-Studio (`title_font`, `logo_text`, `splash_gradient_start` and the rest); see
-`docs/layout-and-loading` for the full list.
+such as How to play. **A Play button is a producer's switch**: Studio's "Wait
+for Play before starting" (`splash_start_gate`) brings it back for a game
+where starting must be the fan's act, such as a round with a clock; then the
+tap on Play starts the game and unlocks sound. Without it, sound unlocks on
+the fan's first touch. **A `layout: card` game never shows the name or Play**,
+and starts as soon as `gamestageReady()` is called. The colours and words are
+the game's Brand and Wording settings in Studio (`title_font`, `logo_text`,
+`splash_gradient_start` and the rest); see `docs/layout-and-loading` for the
+full list.
 
 **Load fast.** `verify` loads the game on a mid-range phone over 4G and warns
 when it goes over its layout's budget: for a `screen` game, 350 KB of

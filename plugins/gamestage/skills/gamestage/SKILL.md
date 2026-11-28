@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-28-2
+version: 2026-11-28-6
 ---
 
 # Gamestage
 
-Pack version 2026-11-28-2.
-Pack digest 534152a0f0f5982b.
+Pack version 2026-11-28-6.
+Pack digest ae2c97ad57288ce9.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -194,8 +194,14 @@ customer's app, the context wins; on what Gamestage requires (the Engine owns
 the answers, consent, `verify`), this skill wins. If there is none, carry on.
 A chat with the connector has no tool for it yet, so skip it there.
 
+**Always ask where the game runs, with the format and name**: full screen on a phone, fitted in a widget or card, or a big display run by Monterosa Screens. If `create` lists the organisation's placements, ask the person which and pass `--placement <name>`; otherwise pass `--host` (table in "Ask where the game runs").
+
 **If the organisation has starters, start from one** (`gamestage org starter list`,
 then `create --starter <name>`), and say which one you used. If `create` names several, ask which. Pick a format the list says it plays: `create` refuses any other.
+
+**Read `advice` in every answer** (each `--json` reply and connector result): act on each item with the command it gives, or tell the person why not. `gamestage advice` lists them all again.
+
+**If the organisation has a published theme, wear it** (`gamestage theme list`, `theme use <name>`), and never invent a palette.
 
 **Start from `gamestage create` and from nothing else**, with or without your
 organisation's starter. The games on gamestage.ai are Monterosa's, not templates:
