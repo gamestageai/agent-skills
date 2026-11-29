@@ -1,6 +1,6 @@
 # Look and assets
 
-Part of the Gamestage skill, pack version 2026-11-29-2. Read it before you build or restyle the interface, or draw any asset.
+Part of the Gamestage skill, pack version 2026-11-29-3. Read it before you build or restyle the interface, or draw any asset.
 
 ## Ask how the game should look, when you are building its interface
 
@@ -275,10 +275,20 @@ pass the clues and the finish as its children, and do not build your own.
    length.
 3. **The finish reveals the answer and the picture, only after the round.** The
    picture arrives as `progress.picture` with the answer. Draw it on the finish
-   screen and nowhere earlier.
+   screen and nowhere earlier. The finish holds the result, the picture, Share,
+   the streak and when the next round arrives, and it fills the screen: a
+   result with the lower half empty is unfinished. The reveal card takes the
+   player's team colour and logo where the data offers them (ESPN does, in
+   development), and puts no label above the name.
 4. **The share grid uses the game's colours**, from `markColours`, as above.
 5. **Offline keeps the typed letters.** A guess made offline is not marked, so
-   say it is waiting and send it when the connection returns.
+   say it is waiting and send it when the connection returns. `WordBoard`
+   already shows the offline message: show it once, never a second copy.
+
+**Never pin a control over the `WordBoard` keyboard.** Its own Enter key sends
+the guess, and a "Guess" pill fixed to the bottom of a 360 by 640 screen
+covers 18 keys so they cannot be pressed. Put any other control above the
+board or in the header. Leave no label above a heading or a name.
 
 ## Make every play feel like something happened
 

@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-29-2
+version: 2026-11-29-3
 ---
 
 # Gamestage
 
-Pack version 2026-11-29-2.
-Pack digest fb292070bcd9382d.
+Pack version 2026-11-29-3.
+Pack digest 748e7d7e7f9b5115.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -778,10 +778,20 @@ pass the clues and the finish as its children, and do not build your own.
    length.
 3. **The finish reveals the answer and the picture, only after the round.** The
    picture arrives as `progress.picture` with the answer. Draw it on the finish
-   screen and nowhere earlier.
+   screen and nowhere earlier. The finish holds the result, the picture, Share,
+   the streak and when the next round arrives, and it fills the screen: a
+   result with the lower half empty is unfinished. The reveal card takes the
+   player's team colour and logo where the data offers them (ESPN does, in
+   development), and puts no label above the name.
 4. **The share grid uses the game's colours**, from `markColours`, as above.
 5. **Offline keeps the typed letters.** A guess made offline is not marked, so
-   say it is waiting and send it when the connection returns.
+   say it is waiting and send it when the connection returns. `WordBoard`
+   already shows the offline message: show it once, never a second copy.
+
+**Never pin a control over the `WordBoard` keyboard.** Its own Enter key sends
+the guess, and a "Guess" pill fixed to the bottom of a 360 by 640 screen
+covers 18 keys so they cannot be pressed. Put any other control above the
+board or in the header. Leave no label above a heading or a name.
 
 ## Make every play feel like something happened
 
