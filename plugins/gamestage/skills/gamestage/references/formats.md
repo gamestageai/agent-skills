@@ -1,6 +1,6 @@
 # Choosing and designing the game
 
-Part of the Gamestage skill, pack version 2026-11-28-6. Read it before you suggest a format, build a new game, or add rounds and reasons to come back.
+Part of the Gamestage skill, pack version 2026-11-28-7. Read it before you suggest a format, build a new game, or add rounds and reasons to come back.
 
 ## Ask what the game is before you build one
 
@@ -132,6 +132,16 @@ to.
 
 The developer in that trial said the vocabulary on its own would have been
 enough to make him give up. He was not confused about his own game.
+
+### A word guess game: name the player, guess the word
+
+A `word_guess` starter (`create --format word_guess --starter <name>`) plays hunt's guess option: the fan types a word, the Engine marks each letter, a wrong guess earns the next clue. Write the round in `practice/round.yaml` for `dev`, and the producer writes the real one in Studio.
+
+1. **Put what the fan types in the prompt.** For a name, say which part: "Name today's NFL player. Type the surname." The tiles are letters and nothing else tells the fan it is a surname, so the page must draw `challenge.prompt` above the board.
+2. **Order the clues from least telling to most.** Clue 1 is the first thing a fan sees for a wrong guess, so a team plus a seven-letter board gives the answer away on guess one. Start with the league or the position, then the era or the team, and keep the most telling for last.
+3. **Names are not checked against a list.** `validWords` refuses a guess that is not in the Engine's word list, and it only applies when the answer is itself in that list: a surname is not, so provisioning drops it and any letters of the right length are accepted. Say this to the person. Never put a list of names in the page to check against: the list holds the answer.
+4. **Show the player's picture only after the round.** Fill `round_guess_reveal_picture` (an https address), or `round_guess_player` with the player's name as the project's dataset spells it, and the Engine hands the photo to a fan with the answer as `progress.picture`. Draw it on the finish screen. Never put a face in `round_guess_picture`, which every fan sees from the first tile. ESPN photos are for development; ESPN is unofficial.
+5. **The share grid is the Engine's marks, in the game's own colours.** Build it with `shareGrid(progress.guesses, markColours(game.presentation))` from `@monterosa/gamestage`, so a gold game does not share green and yellow squares.
 
 ## A game may hold more than one round, and a fan can be sent to the next
 

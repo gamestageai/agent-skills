@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-28-6
+version: 2026-11-28-7
 ---
 
 # Gamestage
 
-Pack version 2026-11-28-6.
-Pack digest ae2c97ad57288ce9.
+Pack version 2026-11-28-7.
+Pack digest 0dc3e15806f4b45e.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -194,7 +194,7 @@ customer's app, the context wins; on what Gamestage requires (the Engine owns
 the answers, consent, `verify`), this skill wins. If there is none, carry on.
 A chat with the connector has no tool for it yet, so skip it there.
 
-**Always ask where the game runs, with the format and name**: full screen on a phone, fitted in a widget or card, or a big display run by Monterosa Screens. If `create` lists the organisation's placements, ask the person which and pass `--placement <name>`; otherwise pass `--host` (table in "Ask where the game runs").
+**Always ask where the game runs, with the format and name**: full screen on a phone, fitted in a widget or card, or a big display run by Monterosa Screens. If `create` lists the organisation's placements, ask the person which and pass `--placement <name>`; otherwise pass `--host` (table in "Ask where the game runs"). **If you cannot ask a person** (a run with nobody to answer), do not stop and do not guess a size: if the organisation has one placement, `create` takes it; if it has several, pick the one whose label best fits the brief, pass it with `--placement`, and say in your report which you chose, the others you did not, and that you chose without asking.
 
 **If the organisation has starters, start from one** (`gamestage org starter list`,
 then `create --starter <name>`), and say which one you used. If `create` names several, ask which. Pick a format the list says it plays: `create` refuses any other.
@@ -342,7 +342,7 @@ developer, and ask whether this deploy takes dev or production keys.
 is available it makes a real play. A status code, a green build and a page that
 looks right can all hide a broken game. Exit code `0` means every check was
 verified, `1` means a check is open, and `2` means the result could not be
-fully proved. A skipped browser check is not browser proof.
+fully proved. A skipped browser check is not browser proof. An open check does not stop `deploy`, which prints the checks the last `verify` left open (or says `verify` has not been run here) and deploys anyway, because some open checks are a creator's choice: read each one, then fix it or tell the person in one line which check you ship with and why.
 
 **Two of its checks are worth knowing before you write the page.** `verify`
 takes the browser's network away and asks whether anything on the screen
