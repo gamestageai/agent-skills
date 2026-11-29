@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-29-3
+version: 2026-11-29-4
 ---
 
 # Gamestage
 
-Pack version 2026-11-29-3.
-Pack digest 748e7d7e7f9b5115.
+Pack version 2026-11-29-4.
+Pack digest 62df436b67dace29.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -687,11 +687,13 @@ first:
 2. **Splash.** What shows while the game loads and before play: the game's
    logo, its name in the theme's display face, the organisation's endorsement
    line, a league or partner mark, or nothing beyond the board. The
-   organisation's defaults are in `org context`; one may show the game's logo and
-   then its endorsement line, centred on the ground colour. Use the
+   organisation's defaults are in `org context`. A splash with an endorsement is
+   the game's logo lockup about half the screen wide, centred on the ground colour,
+   with the organisation's endorsement under it and no league mark. Use the
    organisation's own lockup files from its profile. Never draw an endorsement
    line or a league mark.
-3. **Logo.** Yes or no. If yes, it comes from the organisation's logo family or
+3. **Logo.** Yes or no. The logo is the first screen's clear identity, so it is
+   at least half the width of that screen, never a small mark in a corner. If yes, it comes from the organisation's logo family or
    an approved style through the factory, and a person approves it. Never
    draw one yourself. The image goes to Studio as the game's logo setting, and
    the splash and the lobby tile read it from there.
@@ -764,18 +766,20 @@ controls out of the host's insets (see "Ask where the game runs"). Every word
 is a Studio setting, never a page constant.
 
 **A word guess adds five things, and `WordBoard` already does the first two**:
-tiles from the Engine's marks, a keyboard whose marks follow the flip, typing
-from the physical and phone keyboards, short-row and refusal messages, and
+tiles from the Engine's marks, the used letters with their marks, typing from
+the physical and phone keyboards, short-row and refusal messages, and
 sizing to its frame down to 360 by 550. Give it a container with a height,
 pass the clues and the finish as its children, and do not build your own.
 
 1. **The board comes from the Engine's marks.** Draw one row per guess and one
    tile per letter, coloured by the mark the Engine returned. Never mark a
    guess in the page: the page does not know the answer.
-2. **An on-screen keyboard that shows the marks.** Each key takes the best mark
-   its letter has had, and the physical keyboard and the phone's own keyboard
-   type into the same row. Pasting is accepted only as letters of the right
-   length.
+2. **The phone's own keyboard, never an on-screen one.** A word guess uses
+   `WordBoard` with `keyboard="system"` and `autoFocus`, and draws no
+   on-screen keyboard. A "Tap to type" row raises the phone's keyboard, the
+   board resizes above it, and a used-letters strip shows each played letter
+   with its best mark. The physical keyboard types into the same row. Pasting
+   is accepted only as letters of the right length.
 3. **The finish reveals the answer and the picture, only after the round.** The
    picture arrives as `progress.picture` with the answer. Draw it on the finish
    screen and nowhere earlier. The finish holds the result, the picture, Share,
@@ -788,10 +792,10 @@ pass the clues and the finish as its children, and do not build your own.
    say it is waiting and send it when the connection returns. `WordBoard`
    already shows the offline message: show it once, never a second copy.
 
-**Never pin a control over the `WordBoard` keyboard.** Its own Enter key sends
-the guess, and a "Guess" pill fixed to the bottom of a 360 by 640 screen
-covers 18 keys so they cannot be pressed. Put any other control above the
-board or in the header. Leave no label above a heading or a name.
+**A word guess has one action bar, at the bottom.** It sits just above the home
+bar and holds the single action for the screen. The header row above the board
+has the host's Close control left, the game's logo centre and help right. Put no
+other control over the board, and leave no label above a heading or a name.
 
 ## Make every play feel like something happened
 
