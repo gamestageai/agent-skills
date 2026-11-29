@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-28-7
+version: 2026-11-29-2
 ---
 
 # Gamestage
 
-Pack version 2026-11-28-7.
-Pack digest 0dc3e15806f4b45e.
+Pack version 2026-11-29-2.
+Pack digest fb292070bcd9382d.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -194,7 +194,7 @@ customer's app, the context wins; on what Gamestage requires (the Engine owns
 the answers, consent, `verify`), this skill wins. If there is none, carry on.
 A chat with the connector has no tool for it yet, so skip it there.
 
-**Always ask where the game runs, with the format and name**: full screen on a phone, fitted in a widget or card, or a big display run by Monterosa Screens. If `create` lists the organisation's placements, ask the person which and pass `--placement <name>`; otherwise pass `--host` (table in "Ask where the game runs"). **If you cannot ask a person** (a run with nobody to answer), do not stop and do not guess a size: if the organisation has one placement, `create` takes it; if it has several, pick the one whose label best fits the brief, pass it with `--placement`, and say in your report which you chose, the others you did not, and that you chose without asking.
+**Always ask where the game runs, with the format and name**: full screen on a phone, fitted in a widget or card, or a big display run by Monterosa Screens. If `create` lists the organisation's placements, ask the person which and pass `--placement <name>`; otherwise pass `--host` (table in "Ask where the game runs"). **If you cannot ask a person** (a run with nobody to answer), do not stop and do not guess a size: if the organisation has one placement, `create` takes it; if it has several, pick the one whose label best fits the brief, pass it with `--placement`, and say in your report which you chose, the others you did not, and that you chose without asking. **Ask the other design questions beside placement, in this order: placement, splash, logo, tutorial, social services, screens** ("Ask the game's design questions"). With nobody to ask, take the organisation's defaults from `org context` and say so in your report.
 
 **If the organisation has starters, start from one** (`gamestage org starter list`,
 then `create --starter <name>`), and say which one you used. If `create` names several, ask which. Pick a format the list says it plays: `create` refuses any other.
@@ -374,7 +374,7 @@ one of these.
 | --- | --- | --- |
 | `references/formats.md` | before you suggest a format, build a new game, or add rounds and reasons to come back | Ask what the game is before you build one; A game may hold more than one round, and a fan can be sent to the next; Ask how the game runs over time: always on, editions or live; Design a game fans come back to |
 | `references/data.md` | when the person says yes to seeing the data, or the game scores against figures | Ask what data the game needs, and offer the sources that exist |
-| `references/look.md` | before you build or restyle the interface, or draw any asset | Ask how the game should look, when you are building its interface; Make every play feel like something happened; Before you draw an asset, check the third-party registry |
+| `references/look.md` | before you build or restyle the interface, or draw any asset | Ask how the game should look, when you are building its interface; Ask the game's design questions; Make the game social; Build the game's screens; Make every play feel like something happened; Before you draw an asset, check the third-party registry |
 | `references/build.md` | while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings | Ask where the game runs, and make it load smoothly and fast; Give anonymous players a way back to their progress; Build the loading state and the reconnection handling; Load the client in a React or Vite app; Wire the producer's settings while you wire the client |
 | `references/compliance.md` | before the game records anything, before its first deploy, and before you call it finished | Name the four moments worth measuring, and nothing else; Every game asks for consent before it records anything; Offer partner products once, at the first deploy; Offer the accessibility, security, secrets and privacy checks |
 | `references/account.md` | when a command needs an account, refuses, or needs a person to approve something | Where the account sits in the journey; Human handoffs |

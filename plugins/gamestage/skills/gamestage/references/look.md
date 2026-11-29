@@ -1,6 +1,6 @@
 # Look and assets
 
-Part of the Gamestage skill, pack version 2026-11-28-7. Read it before you build or restyle the interface, or draw any asset.
+Part of the Gamestage skill, pack version 2026-11-29-2. Read it before you build or restyle the interface, or draw any asset.
 
 ## Ask how the game should look, when you are building its interface
 
@@ -171,6 +171,114 @@ never changes.
 Whichever they choose, the rules that make it a Gamestage game do not change:
 the page holds no answers, the Engine decides every result, and every word a
 fan reads can be changed by a producer.
+
+## Ask the game's design questions
+
+**Ask these among your first questions, in the same message as the format and
+placement, one line each.** A starter is guide code and never decides them, so
+a game that is not asked has no logo, a splash that is only its name and a
+one-line rules hint by accident. Ask in this order and put the recommendation
+first:
+
+1. **Placement.** Where the game runs (see "Ask where the game runs").
+2. **Splash.** What shows while the game loads and before play: the game's
+   logo, its name in the theme's display face, the organisation's endorsement
+   line, a league or partner mark, or nothing beyond the board. The
+   organisation's defaults are in `org context`; one may show the game's logo and
+   then its endorsement line, centred on the ground colour. Use the
+   organisation's own lockup files from its profile. Never draw an endorsement
+   line or a league mark.
+3. **Logo.** Yes or no. If yes, it comes from the organisation's logo family or
+   an approved style through the factory, and a person approves it. Never
+   draw one yourself. The image goes to Studio as the game's logo setting, and
+   the splash and the lobby tile read it from there.
+4. **Tutorial.** None, a one-line rule, a How to play sheet, or a guided first
+   round. Recommend by format and audience: a word guess for people who know
+   Wordle gets a one-line rule and a sheet. Use Gamestage UI's `Sheet`,
+   `Onboarding`, `TutorialStep` and `CoachMark`, with words from Studio.
+5. **Social services.** Ask only about services the workspace's plan includes
+   (see "Make the game social").
+6. **Screens.** Whether the game will appear on a big screen (see "Make the
+   game social", last paragraph).
+
+**Record each answer in your report**, with the choice, the alternative and
+what changes if they pick the other. **With nobody to ask**, take the
+organisation's default for each, or the recommendation where it has none, and
+say in the report that you chose without asking.
+
+## Make the game social
+
+**Offer these once, with the design questions, and only the ones the
+workspace's plan includes.** Ask the person which services their plan has, or
+open Stage's Usage, then Services, page with them: `gamestage admin features`
+is for Monterosa operators and refuses everybody else, so never run it. A
+service the plan lacks is named once, plainly, with how to get it, and never
+pushed. Build what they accept, inside the host app
+when there is one (FanApp, for example) and with the host's identity: pass the
+host's token as `identity` to `start()`, so a fan is never asked to sign in
+twice.
+
+* **Share card (Hypecard).** The card a fan sends to WhatsApp and other apps.
+  Add a Share button on the finish screen that shares the game's link with the
+  result text. For a word guess the text is `shareGrid(progress.guesses,
+  markColours(game.presentation))` and `progress.share_score`, never the answer.
+  The card's picture and words are set in Studio, keyed by `game.projectId`,
+  so a producer changes them without a deploy.
+* **Comments (Talkbox).** `game.comments` is `null` when comments are off for
+  this game, so draw nothing then. Otherwise `list()` reads the thread with no
+  sign-in; `canPost()` says whether this fan can write, and `post(text)`,
+  `react(id)`, `replies(id)`, `report(id)` and `remove(id)` do the rest. If
+  `me()` says the fan has no display name, ask for one with `setName` before
+  the first post. Draw the thread with Gamestage UI's `ChatStream`, `Message`,
+  `Composer` and `Reactions`, set text with `textContent`, and never let a
+  failed read block play: every method answers `null` or an empty list.
+* **Loyalty Layer points.** The Engine sends a finished play to the Loyalty
+  Layer, so the game awards nothing itself. To show a fan their standing, read
+  it: `readLoyalty({ baseUrl, programmeId, identity })` for points and badges,
+  and `game.streak()` for the cross-game streak, which a page shows only where
+  `proved` is true. Both answer anonymous or `null` for a fan who is not signed
+  in. The organisation's `org context` gives the base address and programme.
+* **Live Graphics.** If the game will appear on a screen, deploy first, then
+  set up the graphic with `gamestage graphic create <game> --template bigscreen`
+  (templates in "Put the leaderboard on a screen"), and hand the developer the
+  command with `--consent` on it. Never run it with `--consent` yourself.
+
+## Build the game's screens
+
+**A starter carries no game UI, so you build the screens.** Build from the
+organisation's design system: its theme's tokens, Gamestage UI's components
+(`npx gamestage-ui add <name>`) and the format's pattern, never a palette or
+component of your own invention. Components that exist today: `Round`,
+`Choice`, `Score`, `Timer`, `Status`, `Reward`, `Leaderboard`, `Sheet`,
+`Modal`, `Toast`, `Loading`, `EmptyState`, `ErrorState`, `Onboarding`,
+`TutorialStep`, `CoachMark`, `Stage` and, for a word guess, `WordBoard` with
+`WordBoardShareGrid`.
+
+**Every game needs these screens**: loading and splash, the board, the finish,
+How to play, and an offline state that keeps the board and says the connection
+is lost (see "Build the loading state and the reconnection handling"). Keep
+controls out of the host's insets (see "Ask where the game runs"). Every word
+is a Studio setting, never a page constant.
+
+**A word guess adds five things, and `WordBoard` already does the first two**:
+tiles from the Engine's marks, a keyboard whose marks follow the flip, typing
+from the physical and phone keyboards, short-row and refusal messages, and
+sizing to its frame down to 360 by 550. Give it a container with a height,
+pass the clues and the finish as its children, and do not build your own.
+
+1. **The board comes from the Engine's marks.** Draw one row per guess and one
+   tile per letter, coloured by the mark the Engine returned. Never mark a
+   guess in the page: the page does not know the answer.
+2. **An on-screen keyboard that shows the marks.** Each key takes the best mark
+   its letter has had, and the physical keyboard and the phone's own keyboard
+   type into the same row. Pasting is accepted only as letters of the right
+   length.
+3. **The finish reveals the answer and the picture, only after the round.** The
+   picture arrives as `progress.picture` with the answer. Draw it on the finish
+   screen and nowhere earlier.
+4. **The share grid uses the game's colours**, from `markColours`, as above.
+5. **Offline keeps the typed letters.** A guess made offline is not marked, so
+   say it is waiting and send it when the connection returns.
 
 ## Make every play feel like something happened
 
