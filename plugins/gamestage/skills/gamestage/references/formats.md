@@ -1,6 +1,6 @@
 # Choosing and designing the game
 
-Part of the Gamestage skill, pack version 2026-11-30-9. Read it before you suggest a format, build a new game, or add rounds and reasons to come back.
+Part of the Gamestage skill, pack version 2026-11-30-10. Read it before you suggest a format, build a new game, or add rounds and reasons to come back.
 
 ## Ask what the game is before you build one
 
@@ -12,7 +12,13 @@ game for them.
 
 There are ten, and one question covers all of it. **Show the developer this
 list when you ask**, so they choose from what exists rather than describing a
-game and hoping:
+game and hoping.
+
+**This table is a snapshot. The live list is in the developer's Gamestage
+account**: `npx gamestage@latest --json formats` in a shell (signed in, it says
+`"source": "live"`), or `show_formats` in claude.ai. When the two differ, the
+live list wins: a format added since this pack was written is on it and not
+here. Keep its `version` for step 4 below.
 
 | Format | What a fan does |
 | --- | --- |
@@ -77,7 +83,7 @@ case rather than the polite one. A wrong format plays almost correctly until a
 fan finds the edge, and the drawing is the only thing anybody could have looked
 at to catch it.
 
-Three parts, in this order.
+Four parts, in this order.
 
 1. **The two rules beside each other.** Left is the developer's game **in the
    developer's own words**: if they said chain, write chain, not "ordered
@@ -90,6 +96,18 @@ Three parts, in this order.
    about to build. If none does, name the one part standing in the way and what
    the nearest format would change about their game, and let them decide. A
    refusal with nothing after it is where the trial nearly ended.
+4. **Record the result, every time, yes or no.** After you have shown the
+   drawing, run `gamestage match` (or `report_format_match` in claude.ai) with
+   the developer's own words as the idea, and tell them in one line that
+   Gamestage records matches to decide which formats to build. It never stops
+   your work: signed out, it records nothing, says so and exits 0.
+
+   A match is `gamestage match "<their words>" --format hunt --part "picks
+   from a board=yes" --agent claude-code`. No match is `gamestage match
+   "<their words>" --none --closest push --blocker "push adds a running total;
+   this compares neighbours" --part "ordered picks=yes" --part "the rule=no"`.
+   Pipe a long idea in rather than quoting it, and pass `--formats-version`
+   with the `version` the format list gave you.
 
 Written out for that developer's game, this is the shape to copy:
 
