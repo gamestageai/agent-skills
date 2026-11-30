@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-30-6
+version: 2026-11-30-7
 ---
 
 # Gamestage
 
-Pack version 2026-11-30-6.
-Pack digest 77f84dd98a652339.
+Pack version 2026-11-30-7.
+Pack digest c32b94c51fc2a4c1.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -861,7 +861,10 @@ the answer, so do not build your own.
    whole at 14px or more, so "Look closer" never breaks at 375px. A paid one asks first, in a `Sheet` that states the
    cost and what is left ("Another clue for 10 points? This guess is then worth
    70."), then calls `game.clue()` or `game.peek({ x, y })` (from
-   `StagedPhoto`'s `onPeek`, once per answer: a twist allows another). The twist swaps to the reserve with
+   `StagedPhoto`'s `onPeek`, once per answer: a twist allows another). After a
+   peek, pass `game.photo()?.patch?.url` to `StagedPhoto` as `peekSrc`: the
+   server cuts the circle one stage sharper and it follows the photo as the fan
+   guesses, so never cut, zoom or sharpen one in the page. The twist swaps to the reserve with
    `game.play({ operation: { op: "twist" } })`: offer it only after the first
    wrong guess, once a round, and only when the round has a reserve. When
    `round_state.progress.twist_unavailable` is `twist_reserve_guessed`, the fan
