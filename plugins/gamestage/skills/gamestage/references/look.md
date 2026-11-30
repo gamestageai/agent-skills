@@ -1,6 +1,6 @@
 # Look and assets
 
-Part of the Gamestage skill, pack version 2026-11-29-4. Read it before you build or restyle the interface, or draw any asset.
+Part of the Gamestage skill, pack version 2026-11-30-3. Read it before you build or restyle the interface, or draw any asset.
 
 ## Ask how the game should look, when you are building its interface
 
@@ -224,6 +224,7 @@ twice.
   Add a Share button on the finish screen that shares the game's link with the
   result text. For a word guess the text is `shareGrid(progress.guesses,
   markColours(game.presentation))` and `progress.share_score`, never the answer.
+  A player guess shares a card instead (see "Build a player-guess game").
   The card's picture and words are set in Studio, keyed by `game.projectId`,
   so a producer changes them without a deploy.
 * **Comments (Talkbox).** `game.comments` is `null` when comments are off for
@@ -253,8 +254,9 @@ organisation's design system: its theme's tokens, Gamestage UI's components
 component of your own invention. Components that exist today: `Round`,
 `Choice`, `Score`, `Timer`, `Status`, `Reward`, `Leaderboard`, `Sheet`,
 `Modal`, `Toast`, `Loading`, `EmptyState`, `ErrorState`, `Onboarding`,
-`TutorialStep`, `CoachMark`, `Stage` and, for a word guess, `WordBoard` with
-`WordBoardShareGrid`.
+`TutorialStep`, `CoachMark`, `Stage`, for a word guess `WordBoard` with
+`WordBoardShareGrid`, and for a player guess `PlayerSearch`, `ClueCard`,
+`StagedPhoto` and `AttributeMarks` with `AttributeShareGrid`.
 
 **Every game needs these screens**: loading and splash, the board, the finish,
 How to play, and an offline state that keeps the board and says the connection
@@ -293,6 +295,95 @@ pass the clues and the finish as its children, and do not build your own.
 bar and holds the single action for the screen. The header row above the board
 has the host's Close control left, the game's logo centre and help right. Put no
 other control over the board, and leave no label above a heading or a name.
+
+### Build a player-guess game
+
+**A game where the fan names a person is a player search, never a letter
+board.** The producer picks "The player" in Studio, and "Reserve player" for
+the twist; the round arrives with its public list in
+`round.challenge.player_search`. Build it from `PlayerSearch`, `ClueCard`,
+`StagedPhoto` and `AttributeMarks` (`npx gamestage-ui add player-search
+clue-card staged-photo attribute-marks`). None of them marks a guess or holds
+the answer, so do not build your own.
+
+1. **Search with the phone's own keyboard.** Map `game.players()` to
+   `PlayerSearch`'s `options` (`team_label` becomes `teamLabel`, and `null`
+   becomes absent) and send the pick with `game.guessPlayer(id)`. It suggests from two letters, as Sporcle does, and
+   tapping a suggestion is the guess. Return guesses only when one player
+   matches. Draw no on-screen keyboard and no letter tiles.
+2. **Clue 1 shows before the first guess.** `ClueCard` draws the clues it is
+   given, newest first. Each wrong guess earns the next: six clues, obscure to
+   obvious. Two things are the page's job, not the component's: centre the clue
+   text, in the game and in How to play, and pass only the newest clue with the
+   older ones folded behind "Earlier clues · N", so the card never grows the
+   screen or scrolls inside itself.
+3. **The photo stages come from the server.** `StagedPhoto` draws the URL from
+   `game.photo()`: call `game.refreshPhoto()` on load and from `onExpired`. Each
+   wrong guess sharpens it one stage. Never blur a photo in CSS and never load a
+   sharper stage early: anything that reaches the browser, a fan can open. The
+   first stage shows the face shape, hairline and shoulders but not who, and no
+   jersey; if it gives the player away, tell the person. Guess dots and points
+   sit in the status row under the photo, never on it.
+4. **Points fall from 100 to 10 by guess, and each paid assist takes 10.** The
+   Engine works them out; the page shows the number it returns and never sums
+   its own. The twist costs nothing.
+5. **Assists are a labelled capsule above the home bar**: "Clue −10", "Look
+   closer −10" and "Twist", words and not bare icons, disabled with a reason
+   when they cannot be used. A paid one asks first, in a `Sheet` that states the
+   cost and what is left ("Another clue for 10 points? This guess is then worth
+   70."), then calls `game.clue()` or `game.peek({ x, y })` (from
+   `StagedPhoto`'s `onPeek`, once per answer: a twist allows another). The twist swaps to the reserve with
+   `game.play({ operation: { op: "twist" } })`: offer it only after the first
+   wrong guess, once a round, and only when the round has a reserve. Guesses
+   and points carry over. Call all three "assists", never "helps".
+6. **One scroll area and one bottom dock.** The page is the only thing that
+   scrolls. The search field and the assist capsule share one fixed dock at the
+   bottom, with the content padded clear of it: no inner scrolling box, no field
+   stuck over content. The first screen sits at the top, nothing moves after the
+   first guess, and two guess rows fit above the dock. Check at 360x640,
+   375x667, 375x812, 430x932 and a 1280x700 desktop window.
+7. **Floating controls are glass.** The dock, the header buttons and the
+   finish's Share use Gamestage UI's glass (the recipe behind `Nav`'s `glass`
+   presentation): a frosted capsule over the scene, dark on a dark theme, light
+   on a light one. Hover and press use the glass lens, lighter on dark glass,
+   never a darker fill. Never a solid full-width bar.
+8. **Each column says something new.** `AttributeMarks` draws the Engine's
+   marks, newest guess first. Pass no column that restates another (Team exact
+   or no beside Division), and explain the arrows in How to play.
+9. **How to play is a carousel.** `Onboarding`, full screen: one outlined card
+   per step with a large picture built from the game's own components, a light
+   title and one line, page dots, round back and next buttons, and Play on the
+   last page. Under 40 words a page. Show it on a first visit and from "?".
+10. **The finish keeps the photo.** Full size, cross-fading to sharp, then the
+    name, "Got it in N" (never "N/6"), the points worked through, the streak,
+    the countdown to the next player, how other fans did, Share and More games.
+    A reload after finishing shows today's finished screen, never a fresh game:
+    read the round state on load and draw the finish when the round is over.
+11. **Share a card, never a text grid.** The finish's Share button calls
+    `game.shareResult({ result, highlight, callToAction, streak, footerText,
+    title, description, sheet })`, which builds the Hypecard card
+    `gs-player-guess-result` and, with `sheet`, shows it with Share and Copy
+    link. The client fills the picture (always stage 0, the most blurred), the
+    fan's time and the marks (only after more than one guess); the page passes
+    the words, all from Studio: `result` ("Got it in 3 guesses"), `highlight`
+    (the points), `callToAction` ("Can you name today's player?") and the
+    footer that links back to the game. Never the name, never a later stage.
+    It returns null under `gamestage dev`, which has no Studio project.
+12. **No third-party hosted art in production.** Team badges and headshots
+    from ESPN or any other site are for development. In production use licensed
+    art from the customer, served by Gamestage.
+13. **Readable by everyone.** Text 14px or larger in play, rows that grow with
+    the text size, and one live sentence per guess for a screen reader.
+14. **Prove it with the CLI.** With no `practice/round.yaml`, `dev --serve`,
+    `verify` and `review` play a stand-in of six made-up players whose photo
+    stages the CLI draws. `verify` types two letters, taps a suggestion and
+    checks the marks and the photo against the Engine; it does not ask a page
+    with no main button to read `play_button_label`. To practise your own
+    round, write it whole in `practice/round.yaml` (fields at
+    https://gamestage.ai/docs/game-formats#build-a-player-search-game);
+    `round push <game>` copies its players into Studio by name. When the
+    players or photos are ESPN's, `dev`, `verify` and `round push` say it is
+    public data for development only, never production: say so to the person.
 
 ## Make every play feel like something happened
 

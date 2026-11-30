@@ -1,6 +1,6 @@
 # Choosing and designing the game
 
-Part of the Gamestage skill, pack version 2026-11-29-4. Read it before you suggest a format, build a new game, or add rounds and reasons to come back.
+Part of the Gamestage skill, pack version 2026-11-30-3. Read it before you suggest a format, build a new game, or add rounds and reasons to come back.
 
 ## Ask what the game is before you build one
 
@@ -133,7 +133,11 @@ to.
 The developer in that trial said the vocabulary on its own would have been
 enough to make him give up. He was not confused about his own game.
 
-### A word guess game: name the player, guess the word
+### A word guess game: guess the word
+
+**To name a person, build a player search, not a word guess**: the fan picks
+from a list rather than spelling a surname on tiles (see "Build a player-guess
+game"). A word guess is for a word.
 
 A `word_guess` starter (`create --format word_guess --starter <name>`) plays hunt's guess option: the fan types a word, the Engine marks each letter, a wrong guess earns the next clue. Write the round in `practice/round.yaml` for `dev`, and the producer writes the real one in Studio.
 

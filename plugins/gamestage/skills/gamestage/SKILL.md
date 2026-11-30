@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-29-4
+version: 2026-11-30-3
 ---
 
 # Gamestage
 
-Pack version 2026-11-29-4.
-Pack digest 62df436b67dace29.
+Pack version 2026-11-30-3.
+Pack digest 2fc70980de9ef569.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -194,7 +194,7 @@ customer's app, the context wins; on what Gamestage requires (the Engine owns
 the answers, consent, `verify`), this skill wins. If there is none, carry on.
 A chat with the connector has no tool for it yet, so skip it there.
 
-**Always ask where the game runs, with the format and name**: full screen on a phone, fitted in a widget or card, or a big display run by Monterosa Screens. If `create` lists the organisation's placements, ask the person which and pass `--placement <name>`; otherwise pass `--host` (table in "Ask where the game runs"). **If you cannot ask a person** (a run with nobody to answer), do not stop and do not guess a size: if the organisation has one placement, `create` takes it; if it has several, pick the one whose label best fits the brief, pass it with `--placement`, and say in your report which you chose, the others you did not, and that you chose without asking. **Ask the other design questions beside placement, in this order: placement, splash, logo, tutorial, social services, screens** ("Ask the game's design questions"). With nobody to ask, take the organisation's defaults from `org context` and say so in your report.
+**Always ask where the game runs, with the format and name**: full screen on a phone, fitted in a widget or card, or a big display run by Monterosa Screens. If `create` lists the organisation's placements, ask the person which and pass `--placement <name>`; otherwise pass `--host` (table in "Ask where the game runs"). **If you cannot ask a person** (a run with nobody to answer), do not stop and do not guess a size: if the organisation has one placement, `create` takes it; if it has several, pick the one whose label best fits the brief, pass it with `--placement`, and say in your report which you chose, the others you did not, and that you chose without asking. Without `--placement`, `create` takes the organisation's first placement and lists the others in `placement_question`. **Ask the other design questions beside placement, in this order: placement, splash, logo, tutorial, social services, screens** ("Ask the game's design questions"). With nobody to ask, take the organisation's defaults from `org context` and say so in your report.
 
 **If the organisation has starters, start from one** (`gamestage org starter list`,
 then `create --starter <name>`), and say which one you used. If `create` names several, ask which. Pick a format the list says it plays: `create` refuses any other.
