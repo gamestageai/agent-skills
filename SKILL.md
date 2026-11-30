@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-30-3
+version: 2026-11-30-6
 ---
 
 # Gamestage
 
-Pack version 2026-11-30-3.
-Pack digest 2fc70980de9ef569.
+Pack version 2026-11-30-6.
+Pack digest 77f84dd98a652339.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -696,11 +696,20 @@ first:
    with the organisation's endorsement under it and no league mark. Use the
    organisation's own lockup files from its profile. Never draw an endorsement
    line or a league mark.
-3. **Logo.** Yes or no. The logo is the first screen's clear identity, so it is
-   at least half the width of that screen, never a small mark in a corner. If yes, it comes from the organisation's logo family or
-   an approved style through the factory, and a person approves it. Never
-   draw one yourself. The image goes to Studio as the game's logo setting, and
-   the splash and the lobby tile read it from there.
+3. **Logo.** The logo is the first screen's clear identity, so it is at
+   least half the width of that screen, never a small mark in a corner.
+   **When there is already a logo, use it without asking**: the organisation's
+   logo in `org context` (its design assets), or the game's Studio Logo
+   (`logo_url`, which `create` seeds from the organisation and which the page
+   reads as `presentation.logoUrl`). It is the organisation's own file and
+   needs no approval: the first screen shows it, centred, at least half the
+   screen's width. **When there is none, ask** whether the game should have
+   one. A new logo comes from the organisation's logo family or an approved
+   style through the factory, and a person approves it; never draw one
+   yourself. The image goes to Studio as the game's logo setting, and the
+   splash and the lobby tile read it from there. **With nobody to ask and no
+   logo**, show the game's name in the theme's display face, and say in your
+   report that the game has no logo and needs one.
 4. **Tutorial.** None, a one-line rule, a How to play sheet, or a guided first
    round. Recommend by format and audience: a word guess for people who know
    Wordle gets a one-line rule and a sheet. Use Gamestage UI's `Sheet`,
@@ -817,7 +826,11 @@ the answer, so do not build your own.
    `PlayerSearch`'s `options` (`team_label` becomes `teamLabel`, and `null`
    becomes absent) and send the pick with `game.guessPlayer(id)`. It suggests from two letters, as Sporcle does, and
    tapping a suggestion is the guess. Return guesses only when one player
-   matches. Draw no on-screen keyboard and no letter tiles.
+   matches. Draw no on-screen keyboard and no letter tiles. If you pass
+   `PlayerSearch` a `search`, make it `(text) => game.searchPlayers(text)`
+   with no `limit`: it ranks a typed surname ("Allen", "Mah") above first names
+   and returns eight, and the list scrolls. A shorter list cuts off the player
+   the fan meant.
 2. **Clue 1 shows before the first guess.** `ClueCard` draws the clues it is
    given, newest first. Each wrong guess earns the next: six clues, obscure to
    obvious. Two things are the page's job, not the component's: centre the clue
@@ -830,23 +843,39 @@ the answer, so do not build your own.
    sharper stage early: anything that reaches the browser, a fan can open. The
    first stage shows the face shape, hairline and shoulders but not who, and no
    jersey; if it gives the player away, tell the person. Guess dots and points
-   sit in the status row under the photo, never on it.
+   sit in the status row under the photo, never on it. **The photo never
+   changes size during play.** `StagedPhoto` keeps one shape and size from
+   the first frame to the finish; set `--gs-staged-photo-ratio` or
+   `--gs-staged-photo-max-height` to change them, and never set `aspect-ratio`
+   or `block-size` on its frame, shrink it after a guess, or swap to `compact`
+   while the keyboard is open. A photo that shrinks moves everything under it
+   and squashes the picture into a strip.
 4. **Points fall from 100 to 10 by guess, and each paid assist takes 10.** The
    Engine works them out; the page shows the number it returns and never sums
    its own. The twist costs nothing.
 5. **Assists are a labelled capsule above the home bar**: "Clue −10", "Look
    closer −10" and "Twist", words and not bare icons, disabled with a reason
-   when they cannot be used. A paid one asks first, in a `Sheet` that states the
+   when they cannot be used. Draw them with `PlayerSearch`'s `assists` prop,
+   each `{ id, label, cost, disabled, reason, onPress }`, never pills of your
+   own: it puts each label on one line and its cost on the line under it, both
+   whole at 14px or more, so "Look closer" never breaks at 375px. A paid one asks first, in a `Sheet` that states the
    cost and what is left ("Another clue for 10 points? This guess is then worth
    70."), then calls `game.clue()` or `game.peek({ x, y })` (from
    `StagedPhoto`'s `onPeek`, once per answer: a twist allows another). The twist swaps to the reserve with
    `game.play({ operation: { op: "twist" } })`: offer it only after the first
-   wrong guess, once a round, and only when the round has a reserve. Guesses
+   wrong guess, once a round, and only when the round has a reserve. When
+   `round_state.progress.twist_unavailable` is `twist_reserve_guessed`, the fan
+   has already guessed the reserve: disable the twist and say why, in words from a
+   `label_*` setting. Guesses
    and points carry over. Call all three "assists", never "helps".
 6. **One scroll area and one bottom dock.** The page is the only thing that
    scrolls. The search field and the assist capsule share one fixed dock at the
-   bottom, with the content padded clear of it: no inner scrolling box, no field
-   stuck over content. The first screen sits at the top, nothing moves after the
+   bottom: pass `docked` to `PlayerSearch`. It measures itself and pads the
+   page by its own height (`--gs-player-search-dock`), so the last guess row
+   always scrolls clear of it. Never pad by a fixed number of your own: the
+   dock grows with the assists, a refusal and the fan's text size. No inner
+   scrolling box, no field stuck over content. The finish has no dock: its
+   buttons sit at the end of the page, in the flow, after the guess rows. The first screen sits at the top, nothing moves after the
    first guess, and two guess rows fit above the dock. Check at 360x640,
    375x667, 375x812, 430x932 and a 1280x700 desktop window.
 7. **Floating controls are glass.** The dock, the header buttons and the
@@ -857,10 +886,15 @@ the answer, so do not build your own.
 8. **Each column says something new.** `AttributeMarks` draws the Engine's
    marks, newest guess first. Pass no column that restates another (Team exact
    or no beside Division), and explain the arrows in How to play.
-9. **How to play is a carousel.** `Onboarding`, full screen: one outlined card
-   per step with a large picture built from the game's own components, a light
-   title and one line, page dots, round back and next buttons, and Play on the
-   last page. Under 40 words a page. Show it on a first visit and from "?".
+9. **How to play is a carousel.** `<Onboarding presentation="screen"
+   playLabel={word('label_play')} />`: it takes the whole screen, with each
+   step's picture on top, a title and one line, page dots, back and next, and
+   Play on the last page. Every step needs a `media` picture, and the picture
+   is a small live copy of the game's own component, not art you have to find:
+   a `StagedPhoto` at stage 0 for "Name the player", one `AttributeMarks` row
+   for the marks, the assists row for the assists. A card with no pictures is
+   not a How to play. Under 40 words a page. Show it on a first visit and from
+   "?".
 10. **The finish keeps the photo.** Full size, cross-fading to sharp, then the
     name, "Got it in N" (never "N/6"), the points worked through, the streak,
     the countdown to the next player, how other fans did, Share and More games.
@@ -875,6 +909,11 @@ the answer, so do not build your own.
     the words, all from Studio: `result` ("Got it in 3 guesses"), `highlight`
     (the points), `callToAction` ("Can you name today's player?") and the
     footer that links back to the game. Never the name, never a later stage.
+    `sheet` is `{ share, copy, copied, close }`, each a label from Studio
+    ("Share", "Copy link", "Link copied", "Close"), with those exact keys: a
+    missing label leaves its button out and says so on the console, and a sheet
+    with no button to draw opens the browser's own share instead. The card's
+    alt text is `result` and `highlight` unless you pass `sheet.imageAlt`.
     It returns null under `gamestage dev`, which has no Studio project.
 12. **No third-party hosted art in production.** Team badges and headshots
     from ESPN or any other site are for development. In production use licensed
@@ -1073,8 +1112,12 @@ and team logos", has the fields.
 
 **Then give the game its dataset, and its rounds.** Put the dataset's name in
 `gamestage.settings.json` as `"reference_url": "fpl-premier-league"`; the next
-deploy writes it into the game's Studio project, which is where a game reads
-its dataset from. Then `gamestage round seed <game> --count 7 --measure
+deploy writes it into the game's Studio project (the Dataset box, under
+Content), which is where a game reads its dataset from. A deploy fills the box
+only while it is empty, so a dataset a producer chose in Studio stays. If
+`manifest validate` refuses the key as "not a Studio field a game can fill",
+the CLI is older than this pack: update it, or ask the producer to type the
+name into Dataset in Studio. Then `gamestage round seed <game> --count 7 --measure
 season_points --dry-run` drafts a week of rounds from that dataset, and the
 same command with `--yes` writes them. On a game that plays one round a day
 (the default), the first fills today's empty round and each one after gets its

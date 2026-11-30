@@ -1,6 +1,6 @@
 # Data and sources
 
-Part of the Gamestage skill, pack version 2026-11-30-3. Read it when the person says yes to seeing the data, or the game scores against figures.
+Part of the Gamestage skill, pack version 2026-11-30-6. Read it when the person says yes to seeing the data, or the game scores against figures.
 
 ## Ask what data the game needs, and offer the sources that exist
 
@@ -48,8 +48,12 @@ and team logos", has the fields.
 
 **Then give the game its dataset, and its rounds.** Put the dataset's name in
 `gamestage.settings.json` as `"reference_url": "fpl-premier-league"`; the next
-deploy writes it into the game's Studio project, which is where a game reads
-its dataset from. Then `gamestage round seed <game> --count 7 --measure
+deploy writes it into the game's Studio project (the Dataset box, under
+Content), which is where a game reads its dataset from. A deploy fills the box
+only while it is empty, so a dataset a producer chose in Studio stays. If
+`manifest validate` refuses the key as "not a Studio field a game can fill",
+the CLI is older than this pack: update it, or ask the producer to type the
+name into Dataset in Studio. Then `gamestage round seed <game> --count 7 --measure
 season_points --dry-run` drafts a week of rounds from that dataset, and the
 same command with `--yes` writes them. On a game that plays one round a day
 (the default), the first fills today's empty round and each one after gets its
