@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-30-7
+version: 2026-11-30-8
 ---
 
 # Gamestage
 
-Pack version 2026-11-30-7.
-Pack digest c32b94c51fc2a4c1.
+Pack version 2026-11-30-8.
+Pack digest cb73b08c9b2d1bbe.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -863,7 +863,7 @@ the answer, so do not build your own.
    70."), then calls `game.clue()` or `game.peek({ x, y })` (from
    `StagedPhoto`'s `onPeek`, once per answer: a twist allows another). After a
    peek, pass `game.photo()?.patch?.url` to `StagedPhoto` as `peekSrc`: the
-   server cuts the circle one stage sharper and it follows the photo as the fan
+   server cuts the circle sharper than the photo and it follows the photo as the fan
    guesses, so never cut, zoom or sharpen one in the page. The twist swaps to the reserve with
    `game.play({ operation: { op: "twist" } })`: offer it only after the first
    wrong guess, once a round, and only when the round has a reserve. When

@@ -1,6 +1,6 @@
 # Look and assets
 
-Part of the Gamestage skill, pack version 2026-11-30-7. Read it before you build or restyle the interface, or draw any asset.
+Part of the Gamestage skill, pack version 2026-11-30-8. Read it before you build or restyle the interface, or draw any asset.
 
 ## Ask how the game should look, when you are building its interface
 
@@ -356,7 +356,7 @@ the answer, so do not build your own.
    70."), then calls `game.clue()` or `game.peek({ x, y })` (from
    `StagedPhoto`'s `onPeek`, once per answer: a twist allows another). After a
    peek, pass `game.photo()?.patch?.url` to `StagedPhoto` as `peekSrc`: the
-   server cuts the circle one stage sharper and it follows the photo as the fan
+   server cuts the circle sharper than the photo and it follows the photo as the fan
    guesses, so never cut, zoom or sharpen one in the page. The twist swaps to the reserve with
    `game.play({ operation: { op: "twist" } })`: offer it only after the first
    wrong guess, once a round, and only when the round has a reserve. When
