@@ -1,6 +1,6 @@
 # Look and assets
 
-Part of the Gamestage skill, pack version 2026-11-30-8. Read it before you build or restyle the interface, or draw any asset.
+Part of the Gamestage skill, pack version 2026-11-30-9. Read it before you build or restyle the interface, or draw any asset.
 
 ## Ask how the game should look, when you are building its interface
 
@@ -363,7 +363,13 @@ the answer, so do not build your own.
    `round_state.progress.twist_unavailable` is `twist_reserve_guessed`, the fan
    has already guessed the reserve: disable the twist and say why, in words from a
    `label_*` setting. Guesses
-   and points carry over. Call all three "assists", never "helps".
+   and points carry over, and so do the rows: after a twist
+   `round_state.progress.guesses` holds only the moves on the reserve, and the
+   moves before it are in `progress.guesses_before_twist`, with their marks
+   against the first player. Draw those rows first, a line for the twist, then
+   the rest, numbered straight through, so a win reads as `attempts_used`
+   ("Got it in 3"), never as the count of rows since the twist. Call all three
+   "assists", never "helps".
 6. **One scroll area and one bottom dock.** The page is the only thing that
    scrolls. The search field and the assist capsule share one fixed dock at the
    bottom: pass `docked` to `PlayerSearch`. It measures itself and pads the

@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-11-30-8
+version: 2026-11-30-9
 ---
 
 # Gamestage
 
-Pack version 2026-11-30-8.
-Pack digest cb73b08c9b2d1bbe.
+Pack version 2026-11-30-9.
+Pack digest 755f96da17fa0597.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -870,7 +870,13 @@ the answer, so do not build your own.
    `round_state.progress.twist_unavailable` is `twist_reserve_guessed`, the fan
    has already guessed the reserve: disable the twist and say why, in words from a
    `label_*` setting. Guesses
-   and points carry over. Call all three "assists", never "helps".
+   and points carry over, and so do the rows: after a twist
+   `round_state.progress.guesses` holds only the moves on the reserve, and the
+   moves before it are in `progress.guesses_before_twist`, with their marks
+   against the first player. Draw those rows first, a line for the twist, then
+   the rest, numbered straight through, so a win reads as `attempts_used`
+   ("Got it in 3"), never as the count of rows since the twist. Call all three
+   "assists", never "helps".
 6. **One scroll area and one bottom dock.** The page is the only thing that
    scrolls. The search field and the assist capsule share one fixed dock at the
    bottom: pass `docked` to `PlayerSearch`. It measures itself and pads the
