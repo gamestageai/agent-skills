@@ -1,6 +1,6 @@
 # Look and assets
 
-Part of the Gamestage skill, pack version 2026-11-30-10. Read it before you build or restyle the interface, or draw any asset.
+Part of the Gamestage skill, pack version 2026-12-01-1. Read it before you build or restyle the interface, or draw any asset.
 
 ## Ask how the game should look, when you are building its interface
 
@@ -269,7 +269,8 @@ component of your own invention. Components that exist today: `Round`,
 
 **Every game needs these screens**: loading and splash, the board, the finish,
 How to play, and an offline state that keeps the board and says the connection
-is lost (see "Build the loading state and the reconnection handling"). Keep
+is lost (see "Build the loading state and the reconnection handling"). Move between them as "Move between screens the same way every time"
+says. Keep
 controls out of the host's insets (see "Ask where the game runs"). Every word
 is a Studio setting, never a page constant.
 
@@ -525,6 +526,65 @@ changes the word, the mark and the colour as well as the movement, and keeps
 the word and the mark under reduced motion. Do the same in anything you build
 yourself: honour `prefers-reduced-motion`, and never carry a result on colour
 or sound alone.
+
+### Move between screens the same way every time
+
+**A screen change says where the fan is going.** The path is splash, then the
+board, then the finish, and each step moves forward: the next screen comes in
+from the right or rises from below, and the last one leaves the opposite way.
+Going back (from the finish to play again, or closing a screen) runs the same
+motion in reverse. A fan who can tell forward from back never wonders where
+they are.
+
+**A panel comes over the board, it never replaces it.** How to play, a sheet
+of details or a confirmation slides or fades in over the board and leaves
+again, and the board underneath stays mounted with its state. Unmounting the
+board to show How to play loses the fan's place and replays its entrance when
+they come back.
+
+**One motion per change, and keep it short.** A screen change takes 200 to
+300 milliseconds, a panel about 200. Animate one thing per change: the screen
+moves, or the panel arrives, never both at once with the contents animating
+on top. A list that enters staggers 40 milliseconds per row, for at most
+eight rows; the rest arrive with the eighth. A press is instant: no easing on
+the way down.
+
+**A transition never holds the fan up.** A tap during a screen change finishes
+it at once and does what the fan asked. Never gate a control behind a
+`setTimeout` that waits for an animation to end.
+
+**Animate `translate`, `scale` and `opacity`, never `transform`.** The frame a
+game sits in may already centre the screen with a `transform`, and an animation
+that writes `transform` replaces it, so the screen lands off centre. A How to
+play panel did exactly that in a live game on 1 December 2026. The separate
+`translate` and `scale` properties combine with the frame's own and leave it
+alone.
+
+**Under reduced motion, cut or fade.** With `prefers-reduced-motion`, a screen
+change is a plain cut or a short opacity fade with no movement, and a panel
+appears in place. The order of screens and what each one says stay the same.
+
+**With Gamestage UI, use `screens`** rather than writing your own. Install it
+with `npx gamestage-ui add screens`, give its parent a height, and name every
+screen:
+
+```tsx
+<Screens screen={screen} direction={goingBack ? 'back' : 'forward'} over={rulesOpen ? 'rules' : null}>
+  <Screen name="splash">...</Screen>
+  <Screen name="board">...</Screen>
+  <Screen name="finish">...</Screen>
+  <Screen name="rules">...</Screen>
+</Screens>
+```
+
+Change `screen` to move. `over` names a panel to show over `screen`, which
+stays mounted. It already follows every rule above: the new screen is live at
+once, a press ends the change, nothing writes `transform`, and under reduced
+motion it fades.
+
+**Without Gamestage UI**, use `document.startViewTransition` where the browser
+has it and a CSS transition on `translate` and `opacity` where it does not,
+with the timings above, and honour `prefers-reduced-motion` the same way.
 
 ## Before you draw an asset, check the third-party registry
 
