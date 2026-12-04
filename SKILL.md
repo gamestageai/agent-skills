@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-04-1
+version: 2026-12-04-2
 ---
 
 # Gamestage
 
-Pack version 2026-12-04-1.
-Pack digest 9f7dcb2a8cf0fc4b.
+Pack version 2026-12-04-2.
+Pack digest f073c1ca9910f214.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -50,7 +50,7 @@ Each step, in a shell and in a chat:
 | See the data | `sources`, then `reference list` | `list_datasets` |
 | Start a game | `create` | write the files, then `create_game` with the gamestage.yaml |
 | Play it before it is live | `dev --serve` | `preview_game`, which shows the game playing in a screen in the chat |
-| Put it online | `deploy <game> --dir .` | `deploy_game`, the files as arguments: about 3 MB a call, 20 MB and 300 files in all |
+| Put it online | `deploy <game> --dir .` | `deploy_game`, the files as arguments: about 50 KB a call, 20 MB and 300 files in all; to change a live game, only the changed files with `keep: true` |
 | Add a round | `round push <game>` | `push_round`, which replaces the round in Studio |
 | Set its words and colours | `gamestage.settings.json`, then deploy | `set_settings`, which fills only fields empty in Studio |
 | Get the files back | they are on disk | `download_game` |
@@ -66,11 +66,12 @@ unless they said to ship without looking; call it again after each change. **If
 Gamestage cannot preview or deploy it, stop and relay the tool's question; never
 stand in for the Engine** with a mock Player API or a copy in an artifact.
 
-**A game bigger than about 3 MB goes up in parts** (4.5 MB a call). Send
-pictures, sounds, video and fonts first with `stage: true`, under 3 MB a part,
-each with the `staging` id the last returned. Then send the pages, scripts,
-styles, gamestage.yaml and gamestage.settings.json with that id and no `stage`,
-which checks and publishes them as one deploy. A staging id lasts an hour.
+**Change a live game by sending only what changed, with `keep: true`**: read
+the file with `download_game` and its path, edit it, send it alone. Never resend
+an unchanged library or picture, or hand the person a zip. You write out every
+byte you send, so keep a call to about 50 KB. A bigger first deploy sends media
+first with `stage: true`, each with the last `staging` id, then the rest with
+that id and no `stage`, which publishes all of it. A staging id lasts an hour.
 
 An account Monterosa has not approved cannot deploy by either route:
 `deploy_game` refuses it, so tell them they have to apply for access and wait,
