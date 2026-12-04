@@ -1,6 +1,6 @@
 # Consent, measurement and checks
 
-Part of the Gamestage skill, pack version 2026-12-04-3. Read it before the game records anything, before its first deploy, and before you call it finished.
+Part of the Gamestage skill, pack version 2026-12-04-4. Read it before the game records anything, before its first deploy, and before you call it finished.
 
 ## Name the four moments worth measuring, and nothing else
 
@@ -76,10 +76,15 @@ const game = await gamestage.start({
 });
 ```
 
-`settingsIn` puts the "Privacy settings" button where a fan will find it, such
-as the Profile screen or beside a bottom nav. Without it the banner pins a
-small pill in the bottom corner of the screen, so every game has a way back to
-the choices. Pass it in a game with a bottom nav, where the corner is taken.
+`settingsIn` puts the links row where a fan will find it, such as the Profile
+screen or beside a bottom nav. Without it the row goes where the Your progress
+link was mounted, else the page's last `<footer>`, else the end of the page.
+
+**The links row is the library's.** "Your progress", "Privacy settings" and
+"Report copyright infringement" sit in one centred row of small links that the
+client draws, sizes and colours from the page's own text colour, and keeps last
+in its place. A game never styles or moves these links, and its own controls
+never sit below them.
 In a Gamestage UI game, use the `consent` component and pass
 `consentBanner: false`, because the component draws the same banner itself.
 

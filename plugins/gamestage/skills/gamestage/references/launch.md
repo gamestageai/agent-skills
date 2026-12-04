@@ -1,6 +1,6 @@
 # Launching a customer's game
 
-Part of the Gamestage skill, pack version 2026-12-04-3. Read it when the game is for a customer: at kick-off, before its first release, before it goes live, and when its stakeholders review a build or you are asked to work through their comments.
+Part of the Gamestage skill, pack version 2026-12-04-4. Read it when the game is for a customer: at kick-off, before its first release, before it goes live, and when its stakeholders review a build or you are asked to work through their comments.
 
 ## Set a game up for launch from the first day
 

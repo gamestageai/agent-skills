@@ -92,19 +92,27 @@ It needs Node and Playwright with Chromium. If a script says Playwright is missi
 
 ## Put it in a Gamestage game
 
-A game's logo goes in Studio, under Brand > Logo. The page reads it as `presentation.logoUrl` and
-shows it as an image at the top of the game, and Live Graphics puts it in the corner of each graphic.
+A game's logo goes in Studio, under Brand, Logo. The intro screen shows it while the game loads, the
+page reads it as `presentation.logoUrl`, and Live Graphics puts it in the corner of each graphic.
 
-1. **Upload the plays-once SVG to Brand > Logo.** An animated SVG plays inside an image, so it
-   arrives once when the page opens. Upload the still instead if the logo appears on every screen,
-   or the arrival will replay each time.
-2. **Or put it in the game's own files**, if the page draws its own title: copy the SVG beside
-   `index.html` and show it with `<img src="quizbox.svg" alt="Quizbox" width="240" height="240">`.
-   Never load it from another site. Give it a width and height so the page doesn't jump.
-3. **Use the busy component while the game waits**, such as for a round to open or a result to
+1. **Upload the plays-once SVG to Brand, Logo**, and keep `logo` in the game's `splash_show`. The
+   intro screen starts the animation when it shows the logo, not when the page loads, so leave the
+   timing as the script wrote it: add no delay and no script to restart it. Give the SVG a
+   `viewBox`; the screen sizes it to 70% of its width, at most 420px wide.
+2. **Upload the still instead if the logo appears on every screen** of the game, or the arrival will
+   replay each time the page draws it.
+3. **Or give the intro screen a title area of the game's own**, when the logo alone is not the look:
+   copy the SVG beside `index.html` and put it in an element with `data-gs-splash-title`.
+   ```html
+   <div data-gs-splash-title><img src="quizbox.svg" alt="Quizbox" width="240" height="240"></div>
+   ```
+   The screen keeps it hidden until it shows, then starts its animation. Never load it from another
+   site, and never use `loading="lazy"` on it. Give it a width and height so nothing jumps.
+4. **Use the busy component while the game waits**, such as for a round to open or a result to
    settle: copy `<name>.js` into the game's files and switch `busy` on and off.
-4. **Keep Studio's `logo_text` the same words**, so the intro screen and the logo agree.
-5. **Run `gamestage verify`.** Nothing is fetched, so the logo paints with the first frame.
+5. **Keep Studio's `logo_text` the same words**, so the name and the logo agree wherever the name
+   stands in.
+6. **Run `gamestage verify`.** It warns when the intro screen is still only the game's name.
 
 ## Roles
 

@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-04-3
+version: 2026-12-04-4
 ---
 
 # Gamestage
 
-Pack version 2026-12-04-3.
-Pack digest f098c5cae3bb2901.
+Pack version 2026-12-04-4.
+Pack digest fa7f979d41cbda0a.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the

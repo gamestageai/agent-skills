@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-04-3
+version: 2026-12-04-4
 ---
 
 # Gamestage
 
-Pack version 2026-12-04-3.
-Pack digest f098c5cae3bb2901.
+Pack version 2026-12-04-4.
+Pack digest fa7f979d41cbda0a.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -723,12 +723,27 @@ first:
    reads as `presentation.logoUrl`). It is the organisation's own file and
    needs no approval: the first screen shows it, centred, at least half the
    screen's width. **When there is none, ask** whether the game should have
-   one. A new logo comes from the organisation's logo family or an approved
-   style through the factory, and a person approves it; never draw one
-   yourself. The image goes to Studio as the game's logo setting, and the
-   splash and the lobby tile read it from there. **With nobody to ask and no
-   logo**, show the game's name in the theme's display face, and say in your
-   report that the game has no logo and needs one.
+   one, and recommend yes: a game with no logo opens on its name in type, the
+   same as every other game, and `verify` warns about it. An organisation's
+   game takes its logo from the organisation's logo family or an approved
+   style, and a person approves it. **Make the logo move with the plugin's
+   `logo-animate` skill**: it animates the logo there is, keeping it exactly as
+   it is, or makes a title logo when there is no mark to start from, which the
+   person approves. Upload its plays-once SVG to Studio as the game's logo
+   (Brand, Logo) with `logo` in `splash_show`; the splash and the lobby tile
+   read it from there. A horizontal lockup for a header goes in Brand, Logo,
+   wide (`logo_wide_url`), which the page reads as `presentation.logoWideUrl`
+   (it falls back to Logo); the intro screen always shows Logo. The logo SVG
+   may spell the game's name: `verify` reads a name drawn in an image file as
+   the logo, not as a copy of `display_name`. The intro screen starts the
+   animation when it shows the
+   logo, so add no delay to the SVG and no script to restart it. **When the
+   game wants its own title look**, more than a logo, give the page a title
+   area: an element with `data-gs-splash-title` that the intro screen shows in
+   place of the name and logo (the "Intro screen" part of the layout and loading
+   chapter). Never restyle `.gs-boot` itself: every deploy rewrites it. **With
+   nobody to ask and no logo**, show the game's name in the theme's display
+   face, and say in your report that the game has no logo and needs one.
 4. **Tutorial.** None, a one-line rule, a How to play sheet, or a guided first
    round. Recommend by format and audience: a word guess for people who know
    Wordle gets a one-line rule and a sheet. Use Gamestage UI's `Sheet`,
@@ -1663,7 +1678,9 @@ from another origin:
 
 - an inline SVG, when the artwork is fixed. To animate the game's own
   logo, or make a loader or busy indicator from it, use the plugin's
-  `logo-animate` skill: it keeps the logo as it is and builds the font in;
+  `logo-animate` skill: it keeps the logo as it is and builds the font in.
+  On the intro screen, put it in a `data-gs-splash-title` title area or in
+  Studio's Logo, and the screen starts its animation when it shows it;
 - text in a font served from the game's own files, subset to the logo's
   characters and preloaded with `<link rel="preload" as="font" crossorigin>`;
 - text that shows a close system font after 800ms at most.
@@ -1736,7 +1753,8 @@ Two halves, and include both:
   `code_not_recognised`: say plainly that the code isn't recognised.
 
 In a plain page, `mountRecovery(game, element)` from the client draws both as a
-dialog in one line. In a Gamestage UI game, `npx gamestage-ui add recovery-code`
+dialog in one line, in the page's own typeface and colours and the theme's
+button corners (`--gs-button-radius`). In a Gamestage UI game, `npx gamestage-ui add recovery-code`
 draws the same two screens. Every word is a Studio setting; put them in
 `gamestage.settings.json`.
 
@@ -2183,10 +2201,15 @@ const game = await gamestage.start({
 });
 ```
 
-`settingsIn` puts the "Privacy settings" button where a fan will find it, such
-as the Profile screen or beside a bottom nav. Without it the banner pins a
-small pill in the bottom corner of the screen, so every game has a way back to
-the choices. Pass it in a game with a bottom nav, where the corner is taken.
+`settingsIn` puts the links row where a fan will find it, such as the Profile
+screen or beside a bottom nav. Without it the row goes where the Your progress
+link was mounted, else the page's last `<footer>`, else the end of the page.
+
+**The links row is the library's.** "Your progress", "Privacy settings" and
+"Report copyright infringement" sit in one centred row of small links that the
+client draws, sizes and colours from the page's own text colour, and keeps last
+in its place. A game never styles or moves these links, and its own controls
+never sit below them.
 In a Gamestage UI game, use the `consent` component and pass
 `consentBanner: false`, because the component draws the same banner itself.
 

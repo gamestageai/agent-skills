@@ -1,6 +1,6 @@
 # Building the page
 
-Part of the Gamestage skill, pack version 2026-12-04-3. Read it while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings.
+Part of the Gamestage skill, pack version 2026-12-04-4. Read it while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings.
 
 ## Ask where the game runs, and make it load smoothly and fast
 
@@ -143,7 +143,9 @@ from another origin:
 
 - an inline SVG, when the artwork is fixed. To animate the game's own
   logo, or make a loader or busy indicator from it, use the plugin's
-  `logo-animate` skill: it keeps the logo as it is and builds the font in;
+  `logo-animate` skill: it keeps the logo as it is and builds the font in.
+  On the intro screen, put it in a `data-gs-splash-title` title area or in
+  Studio's Logo, and the screen starts its animation when it shows it;
 - text in a font served from the game's own files, subset to the logo's
   characters and preloaded with `<link rel="preload" as="font" crossorigin>`;
 - text that shows a close system font after 800ms at most.
@@ -216,7 +218,8 @@ Two halves, and include both:
   `code_not_recognised`: say plainly that the code isn't recognised.
 
 In a plain page, `mountRecovery(game, element)` from the client draws both as a
-dialog in one line. In a Gamestage UI game, `npx gamestage-ui add recovery-code`
+dialog in one line, in the page's own typeface and colours and the theme's
+button corners (`--gs-button-radius`). In a Gamestage UI game, `npx gamestage-ui add recovery-code`
 draws the same two screens. Every word is a Studio setting; put them in
 `gamestage.settings.json`.
 

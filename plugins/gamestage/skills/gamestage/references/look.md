@@ -1,6 +1,6 @@
 # Look and assets
 
-Part of the Gamestage skill, pack version 2026-12-04-3. Read it before you build or restyle the interface, or draw any asset.
+Part of the Gamestage skill, pack version 2026-12-04-4. Read it before you build or restyle the interface, or draw any asset.
 
 ## Ask how the game should look, when you are building its interface
 
@@ -197,12 +197,27 @@ first:
    reads as `presentation.logoUrl`). It is the organisation's own file and
    needs no approval: the first screen shows it, centred, at least half the
    screen's width. **When there is none, ask** whether the game should have
-   one. A new logo comes from the organisation's logo family or an approved
-   style through the factory, and a person approves it; never draw one
-   yourself. The image goes to Studio as the game's logo setting, and the
-   splash and the lobby tile read it from there. **With nobody to ask and no
-   logo**, show the game's name in the theme's display face, and say in your
-   report that the game has no logo and needs one.
+   one, and recommend yes: a game with no logo opens on its name in type, the
+   same as every other game, and `verify` warns about it. An organisation's
+   game takes its logo from the organisation's logo family or an approved
+   style, and a person approves it. **Make the logo move with the plugin's
+   `logo-animate` skill**: it animates the logo there is, keeping it exactly as
+   it is, or makes a title logo when there is no mark to start from, which the
+   person approves. Upload its plays-once SVG to Studio as the game's logo
+   (Brand, Logo) with `logo` in `splash_show`; the splash and the lobby tile
+   read it from there. A horizontal lockup for a header goes in Brand, Logo,
+   wide (`logo_wide_url`), which the page reads as `presentation.logoWideUrl`
+   (it falls back to Logo); the intro screen always shows Logo. The logo SVG
+   may spell the game's name: `verify` reads a name drawn in an image file as
+   the logo, not as a copy of `display_name`. The intro screen starts the
+   animation when it shows the
+   logo, so add no delay to the SVG and no script to restart it. **When the
+   game wants its own title look**, more than a logo, give the page a title
+   area: an element with `data-gs-splash-title` that the intro screen shows in
+   place of the name and logo (the "Intro screen" part of the layout and loading
+   chapter). Never restyle `.gs-boot` itself: every deploy rewrites it. **With
+   nobody to ask and no logo**, show the game's name in the theme's display
+   face, and say in your report that the game has no logo and needs one.
 4. **Tutorial.** None, a one-line rule, a How to play sheet, or a guided first
    round. Recommend by format and audience: a word guess for people who know
    Wordle gets a one-line rule and a sheet. Use Gamestage UI's `Sheet`,
