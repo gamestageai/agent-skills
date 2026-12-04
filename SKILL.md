@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-01-1
+version: 2026-12-04-1
 ---
 
 # Gamestage
 
-Pack version 2026-12-01-1.
-Pack digest f7e2f3a3ece55b48.
+Pack version 2026-12-04-1.
+Pack digest 9f7dcb2a8cf0fc4b.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -798,6 +798,17 @@ is lost (see "Build the loading state and the reconnection handling"). Move betw
 says. Keep
 controls out of the host's insets (see "Ask where the game runs"). Every word
 is a Studio setting, never a page constant.
+
+**The leaderboard is its own step after the result, or a tab in a game with a
+nav, never stacked under the result.** The finish shows the result, the main
+action (Play again or Next), Share, and one quieter button, "Leaderboard",
+whose word is a Studio label. The fan's own place may stay on the finish as
+one line, such as "Ranked 1 of 4". The button opens the board as a screen of
+its own: the heading, the fan's row highlighted, Choose your name where the
+format has it, then the main action and Back. Back, and the device's back
+button, return to the finish. Move focus to the board's heading when it opens
+and back to the Leaderboard button when it closes. The arcade and quiz
+starters from `gamestage create` work this way.
 
 **A word guess adds five things, and `WordBoard` already does the first two**:
 tiles from the Engine's marks, the used letters with their marks, typing from
