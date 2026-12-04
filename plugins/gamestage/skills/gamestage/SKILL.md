@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-04-2
+version: 2026-12-04-3
 ---
 
 # Gamestage
 
-Pack version 2026-12-04-2.
-Pack digest f073c1ca9910f214.
+Pack version 2026-12-04-3.
+Pack digest f098c5cae3bb2901.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -50,7 +50,7 @@ Each step, in a shell and in a chat:
 | See the data | `sources`, then `reference list` | `list_datasets` |
 | Start a game | `create` | write the files, then `create_game` with the gamestage.yaml |
 | Play it before it is live | `dev --serve` | `preview_game`, which shows the game playing in a screen in the chat |
-| Put it online | `deploy <game> --dir .` | `deploy_game`, the files as arguments: about 50 KB a call, 20 MB and 300 files in all; to change a live game, only the changed files with `keep: true` |
+| Put it online | `deploy <game> --dir .` | `deploy_game`, the files as arguments: about 50 KB a call; to change a live game, only the changed files with `keep: true`; bigger, `upload_game` and the person drops your zip |
 | Add a round | `round push <game>` | `push_round`, which replaces the round in Studio |
 | Set its words and colours | `gamestage.settings.json`, then deploy | `set_settings`, which fills only fields empty in Studio |
 | Get the files back | they are on disk | `download_game` |
@@ -69,9 +69,9 @@ stand in for the Engine** with a mock Player API or a copy in an artifact.
 **Change a live game by sending only what changed, with `keep: true`**: read
 the file with `download_game` and its path, edit it, send it alone. Never resend
 an unchanged library or picture, or hand the person a zip. You write out every
-byte you send, so keep a call to about 50 KB. A bigger first deploy sends media
-first with `stage: true`, each with the last `staging` id, then the rest with
-that id and no `stage`, which publishes all of it. A staging id lasts an hour.
+byte you send, so keep a call to about 50 KB. For more, zip the game, give the
+person the zip, call `upload_game` and ask them to drop it on its screen, which
+deploys it and says the result in the chat. Never retype a big game yourself.
 
 An account Monterosa has not approved cannot deploy by either route:
 `deploy_game` refuses it, so tell them they have to apply for access and wait,
