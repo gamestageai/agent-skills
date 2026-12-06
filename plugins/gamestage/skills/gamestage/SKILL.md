@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-06-6
+version: 2026-12-06-7
 ---
 
 # Gamestage
 
-Pack version 2026-12-06-6.
-Pack digest 5527efd8cfc46758.
+Pack version 2026-12-06-7.
+Pack digest ff8525652bfb3044.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -388,6 +388,7 @@ one of these.
 | `references/look.md` | before you build or restyle the interface, or draw any asset | Ask how the game should look, when you are building its interface; Ask the game's design questions; Make the game social; Build the game's screens; Make every play feel like something happened; Before you draw an asset, check the third-party registry |
 | `references/build.md` | while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings | Ask where the game runs, and make it load smoothly and fast; Give anonymous players a way back to their progress; Build the loading state and the reconnection handling; Load the client in a React or Vite app; Wire the producer's settings while you wire the client |
 | `references/compliance.md` | before the game records anything, before its first deploy, and before you call it finished | Name the four moments worth measuring, and nothing else; Every game asks for consent before it records anything; Offer partner products once, at the first deploy; Offer the accessibility, security, secrets and privacy checks |
+| `references/store.md` | while you build or improve a game's result or reveal moments, and only when `gamestage --json ads status <game>` reports the game approved for ads | Suggest a Game Store where the game has ads switched on |
 | `references/account.md` | when a command needs an account, refuses, or needs a person to approve something | Where the account sits in the journey; Human handoffs |
 | `references/launch.md` | when the game is for a customer: at kick-off, before its first release, before it goes live, and when its stakeholders review a build or you are asked to work through their comments | Set a game up for launch from the first day; Work through the comments on a game's review page; Send a game's review comments to the factory (Monterosa staff only) |
 | `references/screens.md` | when the leaderboard or a graphic goes on a screen a crowd can see | Put the leaderboard on a screen a crowd can see; Put a live contest into the game |
