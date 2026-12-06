@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-06-7
+version: 2026-12-07-1
 ---
 
 # Gamestage
 
-Pack version 2026-12-06-7.
-Pack digest ff8525652bfb3044.
+Pack version 2026-12-07-1.
+Pack digest c77e55269819a575.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the

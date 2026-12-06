@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-06-7
+version: 2026-12-07-1
 ---
 
 # Gamestage
 
-Pack version 2026-12-06-7.
-Pack digest ff8525652bfb3044.
+Pack version 2026-12-07-1.
+Pack digest c77e55269819a575.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -2358,6 +2358,22 @@ Examples:
   `team:Newcastle United`.
 * **A wage or stats game, after a win**: the player the fan picked best,
   `player:Martin Ødegaard`, with the league as the fallback.
+
+**The subject must match what the fan has just met, at that moment.** That is
+the club of the manager they picked, the player just revealed, or the team they
+backed. Never a rival or unrelated club, and never one fixed club for a game
+that features several. If the game cannot name the subject at that moment, it
+asks for the competition-level fallback or shows nothing. Example: Touchline
+Run showed a Liverpool shirt to a fan who had picked Alec Fergusness, the
+Manchester United manager. The fix was to give each manager a club
+(`label_manager_N_club`) and send that club as the subject.
+
+**Before you call the store done, check it.** Play to the moment, once for each
+subject the game can produce (each manager, player or team). Read the subject
+the page sent in the `/public/v1/ads/<game>` request, then compare it with what
+is on screen: the product and its picture must belong to the club or player the
+fan has just met. If any one differs, fix the subject before you say the store
+is done.
 
 **Suggest, do not impose.** Propose one placement and one subject in one line,
 for example "Your game has products switched on: want a Game Store under the
