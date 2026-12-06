@@ -1,12 +1,12 @@
 ---
 name: gamestage
-description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-06-4
+description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
+version: 2026-12-06-5
 ---
 
 # Gamestage
 
-Pack version 2026-12-06-4.
+Pack version 2026-12-06-5.
 Pack digest c44a8f4fd0f250f8.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
