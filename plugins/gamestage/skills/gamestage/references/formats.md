@@ -1,6 +1,6 @@
 # Choosing and designing the game
 
-Part of the Gamestage skill, pack version 2026-12-06-3. Read it before you suggest a format, build a new game, or add rounds and reasons to come back.
+Part of the Gamestage skill, pack version 2026-12-06-4. Read it before you suggest a format, build a new game, or add rounds and reasons to come back.
 
 ## Ask what the game is before you build one
 
@@ -196,6 +196,8 @@ plays. You do not order the pool yourself.
 `rounds/mine` says which this player has played and which they finished. Most
 games need neither: `rounds/next` is the whole feature for a Play Another
 button.
+
+**Once a quiz edition has plays, its questions and answers are fixed.** Editing it in Studio only changes the words fans see, so a right answer can read as wrong, and `round season --overwrite` refuses an edition with plays. Correct it in a new edition.
 
 ## Ask how the game runs over time: always on, editions or live
 

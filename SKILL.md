@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-06-3
+version: 2026-12-06-4
 ---
 
 # Gamestage
 
-Pack version 2026-12-06-3.
-Pack digest 741ed84c1a908efc.
+Pack version 2026-12-06-4.
+Pack digest c44a8f4fd0f250f8.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -2057,6 +2057,8 @@ plays. You do not order the pool yourself.
 `rounds/mine` says which this player has played and which they finished. Most
 games need neither: `rounds/next` is the whole feature for a Play Another
 button.
+
+**Once a quiz edition has plays, its questions and answers are fixed.** Editing it in Studio only changes the words fans see, so a right answer can read as wrong, and `round season --overwrite` refuses an edition with plays. Correct it in a new edition.
 
 ## Ask how the game runs over time: always on, editions or live
 
