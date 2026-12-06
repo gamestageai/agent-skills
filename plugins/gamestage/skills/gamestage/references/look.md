@@ -1,6 +1,6 @@
 # Look and assets
 
-Part of the Gamestage skill, pack version 2026-12-06-2. Read it before you build or restyle the interface, or draw any asset.
+Part of the Gamestage skill, pack version 2026-12-06-3. Read it before you build or restyle the interface, or draw any asset.
 
 ## Ask how the game should look, when you are building its interface
 
@@ -218,13 +218,27 @@ first:
    chapter). Never restyle `.gs-boot` itself: every deploy rewrites it. **With
    nobody to ask and no logo**, show the game's name in the theme's display
    face, and say in your report that the game has no logo and needs one.
-4. **Tutorial.** None, a one-line rule, a How to play sheet, or a guided first
+4. **Icon.** The tab, bookmark and home-screen icon. Every game starts with
+   its first letter on its colour, which is fine for a first deploy and the
+   same idea in every game. **Propose one that says this game at 16px**: a
+   flat tile in the game's colour (the theme's, then `primary_colour`) with
+   one simple mark, white on a strong colour and near-black on a pale one. A
+   letter or two, an emoji, or a one-shape SVG (a ball, a crest outline, a
+   trophy) reads at that size; a logo, words or a photo does not. Show the
+   person the tile, then run `gamestage favicon --mark <mark>` in the game's
+   folder: it writes `favicon.svg`, `favicon-32.png` and a 180px
+   `apple-touch-icon.png`, links them from `index.html` and adds
+   `theme-color`. It never replaces an icon the person made without `--force`.
+   An organisation's game uses its crest or mark when the organisation has a
+   single-shape one. `verify` warns about a game still shipping the old
+   generic play-shape icon.
+5. **Tutorial.** None, a one-line rule, a How to play sheet, or a guided first
    round. Recommend by format and audience: a word guess for people who know
    Wordle gets a one-line rule and a sheet. Use Gamestage UI's `Sheet`,
    `Onboarding`, `TutorialStep` and `CoachMark`, with words from Studio.
-5. **Social services.** Ask only about services the workspace's plan includes
+6. **Social services.** Ask only about services the workspace's plan includes
    (see "Make the game social").
-6. **Screens.** Whether the game will appear on a big screen (see "Make the
+7. **Screens.** Whether the game will appear on a big screen (see "Make the
    game social", last paragraph).
 
 **Record each answer in your report**, with the choice, the alternative and
