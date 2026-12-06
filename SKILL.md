@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Take a browser game to production with Gamestage, which moves answers, scoring and settlement behind a server the player cannot edit. Use when someone wants to port or build a browser game with Gamestage, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-04-4
+version: 2026-12-06-1
 ---
 
 # Gamestage
 
-Pack version 2026-12-04-4.
-Pack digest fa7f979d41cbda0a.
+Pack version 2026-12-06-1.
+Pack digest 8412244e8f293d76.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -92,21 +92,29 @@ have told you what they want to do with Gamestage.
    machine's sign-in, changes nothing, and asks only whether this pack is current.
 2. **Tell them in one line whether they are signed in**, from its `account`
    field:
-   - Signed in: "You're signed in to Gamestage as <email>."
+   - Signed in with a `first_reply.opening`: say it word for word, as your
+     whole first reply. It names their organisation, what it has (starter
+     apps, design systems, games) and one question, live from Gamestage:
+     never write those names or counts yourself.
+   - Signed in, and no `opening`: "You're signed in to Gamestage as <email>."
    - Not signed in: "You're not signed in to Gamestage. Run
      `npx gamestage@latest login`: it opens your browser, and creates your
      account if you don't have one. We can look at a game without it, but
      serving, checking and publishing one need it."
-   - In a chat with the connector, call `list_games` instead of steps 1 and 2.
-     If it answers, say "You're signed in to Gamestage, workspace <name>."
-     Never ask a person in a chat to run a command.
-3. **Ask one question, word for word, and wait:** "Do you have a game already,
-   or do you want to make a new one?"
+   - In a chat with the connector, call `get_organisation` instead, and say
+     its `opening` when it has one. Never ask a person in a chat to run a command.
+3. **Ask one question, word for word, and wait:** the opening's, or with none,
+   "Do you have a game already, or do you want to make a new one?"
+   - **The game the opening named**: in a chat, `download_game` brings it back.
+   - **A new one from their organisation's kit**: use the `create --starter`
+     and `theme use` commands in `organisation` (`get_organisation` in a chat).
    - **A game already**: ask where it is, this folder or another path, then
      `npx gamestage@latest inspect <path>`, which changes nothing.
    - **A new one**: ask what it is about, and in the same message offer the
-     data: "Want to see the sports data you can build a game on? Real player
-     stats, results and scores, so the game is scored against real figures."
+     data: `first_reply.offer` word for word when it names their own datasets
+     (in a chat, `datasetsLine`); otherwise "Want to see the sports data you can
+     build a game on? Real player stats, results and scores, so the game is
+     scored against real figures."
      Most good games here start from a dataset, so make the offer every time
      rather than waiting to be asked. On a yes, run
      `npx gamestage@latest sources` if they are signed in, which lists what
@@ -117,6 +125,8 @@ have told you what they want to do with Gamestage.
      for them.
    - **A game already** that scores against figures somebody typed in: say
      once that a real dataset can replace them, and offer the same list.
+   - **A played game with result emails off** (`organisation.resultEmailsOff`,
+     or `result-emails-off` advice): ask its line once, and on a yes give its `how`.
    - **Once you know which game, and before you build anything**, run
      `npx gamestage@latest org context` and build the way it says (see "Read
      your organisation's integration context first" below).
