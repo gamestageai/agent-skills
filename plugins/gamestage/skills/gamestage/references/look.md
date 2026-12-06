@@ -1,6 +1,6 @@
 # Look and assets
 
-Part of the Gamestage skill, pack version 2026-12-06-5. Read it before you build or restyle the interface, or draw any asset.
+Part of the Gamestage skill, pack version 2026-12-06-6. Read it before you build or restyle the interface, or draw any asset.
 
 ## Ask how the game should look, when you are building its interface
 
@@ -657,6 +657,12 @@ home in the page's flow with a `data-gs-slot="privacy-settings"` element, on a
 Profile screen or at the foot of one, so the client never floats it under the
 pill. The starters `create` scaffolds have one screen and no nav; add the
 floating one when a game grows a second.
+
+**A game with its own bar at the foot marks it.** A Make picks or Submit bar
+below the part of the page that scrolls gets `data-gs-bottom-bar`, and the
+client puts the Your progress, Privacy settings and copyright links straight
+after it, at the very foot of the screen. Unmarked, the client looks for a bar
+that sticks to the foot or sits below the scrolling part, and uses that.
 
 **Every control a fan taps presses, and never selects text.** On an iPhone a
 long press on a button otherwise selects its label and shows text handles, and

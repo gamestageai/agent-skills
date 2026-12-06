@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-06-5
+version: 2026-12-06-6
 ---
 
 # Gamestage
 
-Pack version 2026-12-06-5.
-Pack digest c44a8f4fd0f250f8.
+Pack version 2026-12-06-6.
+Pack digest 5527efd8cfc46758.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -1193,6 +1193,12 @@ home in the page's flow with a `data-gs-slot="privacy-settings"` element, on a
 Profile screen or at the foot of one, so the client never floats it under the
 pill. The starters `create` scaffolds have one screen and no nav; add the
 floating one when a game grows a second.
+
+**A game with its own bar at the foot marks it.** A Make picks or Submit bar
+below the part of the page that scrolls gets `data-gs-bottom-bar`, and the
+client puts the Your progress, Privacy settings and copyright links straight
+after it, at the very foot of the screen. Unmarked, the client looks for a bar
+that sticks to the foot or sits below the scrolling part, and uses that.
 
 **Every control a fan taps presses, and never selects text.** On an iPhone a
 long press on a button otherwise selects its label and shows text handles, and
