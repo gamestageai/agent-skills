@@ -106,4 +106,4 @@ Documentation: <https://gamestage.ai/docs>
 
 ---
 
-Pack version 2026-12-07-1.
+Pack version 2026-12-10-1.
