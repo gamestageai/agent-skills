@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-10-1
+version: 2026-12-19-1
 ---
 
 # Gamestage
 
-Pack version 2026-12-10-1.
-Pack digest e2e0a76da1d7482e.
+Pack version 2026-12-19-1.
+Pack digest da06a265c96f47aa.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -385,7 +385,7 @@ one of these.
 | --- | --- | --- |
 | `references/formats.md` | before you suggest a format, build a new game, or add rounds and reasons to come back | Ask what the game is before you build one; A game may hold more than one round, and a fan can be sent to the next; Ask how the game runs over time: always on, editions or live; Design a game fans come back to |
 | `references/data.md` | when the person says yes to seeing the data, or the game scores against figures | Ask what data the game needs, and offer the sources that exist |
-| `references/look.md` | before you build or restyle the interface, or draw any asset | Ask how the game should look, when you are building its interface; Ask the game's design questions; Make the game social; Build the game's screens; Make every play feel like something happened; Before you draw an asset, check the third-party registry |
+| `references/look.md` | before you build or restyle the interface, or draw any asset | Ask how the game should look, when you are building its interface; Ask the game's design questions; Make the game social; Offer the fan something next; Build the game's screens; Make every play feel like something happened; Before you draw an asset, check the third-party registry |
 | `references/build.md` | while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings | Ask where the game runs, and make it load smoothly and fast; Give anonymous players a way back to their progress; Build the loading state and the reconnection handling; Load the client in a React or Vite app; Wire the producer's settings while you wire the client |
 | `references/compliance.md` | before the game records anything, before its first deploy, and before you call it finished | Name the four moments worth measuring, and nothing else; Every game asks for consent before it records anything; Offer partner products once, at the first deploy; Offer the accessibility, security, secrets and privacy checks |
 | `references/store.md` | while you build or improve a game's result or reveal moments, and only when `gamestage --json ads status <game>` reports the game approved for ads | Suggest a Game Store where the game has ads switched on |

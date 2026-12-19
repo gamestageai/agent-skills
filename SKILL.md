@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-10-1
+version: 2026-12-19-1
 ---
 
 # Gamestage
 
-Pack version 2026-12-10-1.
-Pack digest e2e0a76da1d7482e.
+Pack version 2026-12-19-1.
+Pack digest da06a265c96f47aa.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -774,7 +774,11 @@ first:
    `Onboarding`, `TutorialStep` and `CoachMark`, with words from Studio.
 6. **Social services.** Ask only about services the workspace's plan includes
    (see "Make the game social").
-7. **Screens.** Whether the game will appear on a big screen (see "Make the
+7. **What next.** What the result screen offers once there is no more to play:
+   a list kept in Studio, What Next choosing from the organisation's other
+   games, or nothing. Recommend one of the first two (see "Offer the fan
+   something next").
+8. **Screens.** Whether the game will appear on a big screen (see "Make the
    game social", last paragraph).
 
 **Record each answer in your report**, with the choice, the alternative and
@@ -819,6 +823,36 @@ twice.
   set up the graphic with `gamestage graphic create <game> --template bigscreen`
   (templates in "Put the leaderboard on a screen"), and hand the developer the
   command with `--consent` on it. Never run it with `--consent` yourself.
+
+## Offer the fan something next
+
+**Every game offers suggestions after a round unless the person says no.** They
+work on every plan and in `gamestage dev`. Ask which way they want to fill
+them, with the two routes side by side:
+
+1. **A list in Studio.** The person names the games, offers or pages, each with
+   a title, link, picture, tag and button words. Recommend it for a first game
+   or when a person wants to choose. Write it as `suggestions` in
+   `gamestage.settings.json`; a producer edits it in Studio afterwards.
+2. **What Next.** Rules choose from the organisation's other games, with nothing
+   to keep up to date. Recommend it when `list_games` or `gamestage status`
+   shows two games or more. Write `services: { suggestions: { from: what_next } }`
+   in `gamestage.yaml`, and a Studio list as well: the page shows it when What
+   Next has nothing.
+
+**Build the page the same way for both**: call
+`game.suggestions({ result })` once when the round ends, and draw the cards
+under the result and Play next, in the game's own style. Draw nothing when the
+list is empty, heading included. Put the heading in a Studio label such as
+`label_suggestions_title`. Set text with `textContent`, reserve the picture's
+space (16:9), and count them:
+`game.track("suggestion_shown", {})` when drawn, and `suggestion_opened` with the
+`url` on a tap only if the first answered `true`.
+
+With no real links yet, use made-up suggestions so the person sees the design,
+say in your report that they are made up, and replace them before launch. Never
+invent a link that looks real: point them at a page that exists. The chapter is
+`gamestage docs suggestions`.
 
 ## Build the game's screens
 
