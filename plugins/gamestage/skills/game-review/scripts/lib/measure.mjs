@@ -1,0 +1,240 @@
+// What the quick check measures. Both functions read the screen as it is and
+// change nothing. No model is called.
+
+// Runs inside the game's page, so it can use nothing from outside itself.
+// Returns the findings for this screen: [{ check, what }].
+export function measure({ step, finished, logoHint }) {
+  const found = []
+  const vw = innerWidth
+  const vh = innerHeight
+  const shown = (el) => {
+    const r = el.getBoundingClientRect()
+    const cs = getComputedStyle(el)
+    if (r.width < 2 || r.height < 2 || cs.visibility === 'hidden' || cs.display === 'none') return false
+    for (let e = el; e; e = e.parentElement) if (Number(getComputedStyle(e).opacity) === 0) return false
+    return true
+  }
+  const name = (el) => (el.getAttribute('aria-label') || el.textContent || el.getAttribute('data-key') || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40)
+  // A full-screen dialog (How to play on a first visit) is the screen: measure
+  // only inside it, or everything under it reads as covered.
+  const modal = [...document.querySelectorAll('[aria-modal="true"], dialog[open], [role="dialog"]')].find((d) => {
+    if (!shown(d)) return false
+    // Opened with showModal() at any size: the browser has made the rest inert.
+    if (d.matches('dialog:modal')) return true
+    const r = d.getBoundingClientRect()
+    return r.width * r.height >= 0.8 * vw * vh
+  })
+  const inScope = (el) => !modal || modal.contains(el)
+  // The visible box of the nearest scrolling ancestor: text scrolled out of it is
+  // reachable, not hidden.
+  const scrollBox = (el) => {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const oy = getComputedStyle(p).overflowY
+      if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p.getBoundingClientRect()
+    }
+    return null
+  }
+  // Under a bar or panel that stays put while the page scrolls, with enough
+  // scroll left to bring it clear: reachable, so not hidden.
+  const scrollsClear = (el, over) => {
+    let panel = over
+    while (panel && !['fixed', 'sticky'].includes(getComputedStyle(panel).position)) panel = panel.parentElement
+    if (!panel || panel.contains(el)) return false
+    let scroller = document.scrollingElement
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const oy = getComputedStyle(p).overflowY
+      if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) { scroller = p; break }
+    }
+    const a = el.getBoundingClientRect(), b = panel.getBoundingClientRect()
+    const down = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop
+    return a.bottom - b.top <= down + 1 || b.bottom - a.top <= scroller.scrollTop + 1
+  }
+  // The part of an element a fan can see: its box cut by the screen and by
+  // every ancestor that clips its overflow. Null when nothing is left. A link
+  // clipped out of a game's scroll area is reachable by scrolling, and its box
+  // still lies under whatever is drawn past the area's edge (a consent strip,
+  // say), so its raw box must not be measured.
+  const seenBox = (el) => {
+    const r = el.getBoundingClientRect()
+    let left = Math.max(r.left, 0), top = Math.max(r.top, 0), right = Math.min(r.right, vw), bottom = Math.min(r.bottom, vh)
+    for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+      const cs = getComputedStyle(p)
+      const clipX = cs.overflowX !== 'visible', clipY = cs.overflowY !== 'visible'
+      if (clipX || clipY) {
+        const b = p.getBoundingClientRect()
+        if (clipX) { left = Math.max(left, b.left); right = Math.min(right, b.right) }
+        if (clipY) { top = Math.max(top, b.top); bottom = Math.min(bottom, b.bottom) }
+      }
+      // A fixed box clips its own children, but nothing above it clips it.
+      if (cs.position === 'fixed') break
+    }
+    return right - left > 1 && bottom - top > 1 ? { left, top, right, bottom } : null
+  }
+  const controls = [...document.querySelectorAll('button, [role="button"], a[href], input:not([type="hidden"]), select, textarea, [data-key]')]
+    .filter((el) => inScope(el) && shown(el) && !(el.tagName === 'INPUT' && Number(getComputedStyle(el).opacity) === 0))
+    .filter((el, i, all) => !all.some((o, j) => j !== i && o.contains(el) && o !== el && o.matches('button, [role="button"], a[href]')))
+
+  // 1. A control another element sits on top of, at its centre.
+  for (const el of controls) {
+    const r = el.getBoundingClientRect()
+    const x = r.left + r.width / 2
+    const y = r.top + r.height / 2
+    if (x < 0 || y < 0 || x > vw || y > vh) continue
+    // Clipped out of view at its centre is reachable, not covered.
+    const seen = seenBox(el)
+    if (!seen || y < seen.top || y > seen.bottom || x < seen.left || x > seen.right) continue
+    const top = document.elementFromPoint(x, y)
+    if (top && top !== el && !el.contains(top) && !top.contains(el) && !scrollsClear(el, top)) {
+      const over = top.closest('button, [role="button"], a[href], [data-key]') ?? top
+      found.push({ check: 'covered', what: `"${name(el)}" is under "${name(over)}"`, at: [Math.round(x), Math.round(y)] })
+    }
+  }
+  // 2. Two controls whose boxes overlap (one not inside the other).
+  for (let i = 0; i < controls.length; i++)
+    for (let j = i + 1; j < controls.length; j++) {
+      const a = seenBox(controls[i])
+      const b = seenBox(controls[j])
+      if (!a || !b) continue
+      const w = Math.min(a.right, b.right) - Math.max(a.left, b.left)
+      const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
+      // A row passing behind a bar that stays put is how a scrolling list looks, here as in 1.
+      if (w > 4 && h > 4 && !scrollsClear(controls[i], controls[j]) && !scrollsClear(controls[j], controls[i])) found.push({ check: 'overlap', what: `"${name(controls[i])}" and "${name(controls[j])}" overlap by ${Math.round(w)}x${Math.round(h)}px` })
+    }
+  // 3. A control off the side, or below the fold where nothing scrolls to it.
+  // Below the fold on a page that scrolls is the one scroll area doing its job.
+  const scrollsTo = (el) => {
+    for (let p = el.parentElement; p; p = p.parentElement) {
+      const oy = getComputedStyle(p).overflowY
+      if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) return true
+    }
+    const root = document.scrollingElement
+    return root.scrollHeight > root.clientHeight + 1 && getComputedStyle(document.body).overflowY !== 'hidden'
+  }
+  for (const el of controls) {
+    const r = el.getBoundingClientRect()
+    if ((r.bottom > vh + 1 && !scrollsTo(el)) || r.right > vw + 1 || r.left < -1) found.push({ check: 'off-screen', what: `"${name(el)}" ends at ${Math.round(r.right)}x${Math.round(r.bottom)} in a ${vw}x${vh} frame` })
+  }
+  // Text with a node of its own.
+  const texts = [...document.querySelectorAll('body *')].filter((el) => shown(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+  for (const el of texts) {
+    const cs = getComputedStyle(el)
+    const t = el.textContent.trim().replace(/\s+/g, ' ')
+    const px = parseFloat(cs.fontSize)
+    // 4. Text cut off by its own box.
+    if ((cs.overflow + cs.overflowX).includes('hidden') && el.scrollWidth > el.clientWidth + 1) found.push({ check: 'clipped', what: `"${t.slice(0, 40)}" is cut off (${el.scrollWidth}px in ${el.clientWidth}px)` })
+    // 4b. Text hidden by something drawn over it, or by a scrolling box it sits outside of:
+    //     the point at its centre belongs to another element.
+    {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const g = range.getBoundingClientRect()
+      const x = g.left + g.width / 2
+      const y = g.top + g.height / 2
+      const box = scrollBox(el)
+      const scrolledAway = box && (y < box.top || y > box.bottom || x < box.left || x > box.right)
+      if (inScope(el) && !scrolledAway && g.width > 1 && x > 0 && y > 0 && x < vw && y < vh) {
+        const top = document.elementFromPoint(x, y)
+        if (top && top !== el && !el.contains(top) && !top.contains(el) && !scrollsClear(el, top)) found.push({ check: 'hidden-text', what: `"${t.slice(0, 40)}" is hidden under "${name(top.closest('button, [role="button"], a[href]') ?? top)}"` })
+      }
+    }
+    // 5. Text below 12px.
+    if (px < 12) found.push({ check: 'small-text', what: `"${t.slice(0, 40)}" at ${px}px` })
+    // 6. An eyebrow: small capitals, spaced out.
+    const caps = cs.textTransform === 'uppercase' || (t.length > 3 && t === t.toUpperCase() && /[A-Z]{3}/.test(t))
+    if (caps && px <= 14 && parseFloat(cs.letterSpacing) > 0.5 && !el.closest('[data-key], button')) found.push({ check: 'eyebrow', what: `"${t.slice(0, 40)}" is a small spaced capital label` })
+  }
+  // 7. The same sentence on screen twice.
+  const seen = new Map()
+  for (const el of texts) {
+    if (el.closest('[data-key]')) continue
+    const t = el.textContent.trim().replace(/\s+/g, ' ')
+    if (t.length < 15) continue
+    if (texts.some((o) => o !== el && o.contains(el) && o.textContent.trim().replace(/\s+/g, ' ') === t)) continue
+    seen.set(t, (seen.get(t) ?? 0) + 1)
+  }
+  for (const [t, n] of seen) if (n > 1) found.push({ check: 'duplicate', what: `"${t.slice(0, 50)}" is on screen ${n} times` })
+  // 8. A tile letter outside its tile.
+  for (const tile of document.querySelectorAll('[data-guess] [data-gs-mark], [data-guess] [data-mark], .wg-tile')) {
+    if (!shown(tile) || !tile.textContent.trim()) continue
+    const range = document.createRange()
+    range.selectNodeContents(tile)
+    const g = range.getBoundingClientRect()
+    const r = tile.getBoundingClientRect()
+    if (g.width && (g.left < r.left - 1 || g.right > r.right + 1 || g.top < r.top - 1 || g.bottom > r.bottom + 1)) {
+      found.push({ check: 'tile-fit', what: `letter "${tile.textContent.trim()}" spills out of a ${Math.round(r.width)}px tile` })
+      break
+    }
+  }
+  // 8b. A played tile you cannot see: no fill and no edge against the page.
+  const bg = getComputedStyle(document.body).backgroundColor
+  for (const tile of document.querySelectorAll('[data-guess] [data-gs-mark="absent"], [data-guess] [data-mark="absent"]')) {
+    if (!shown(tile)) continue
+    const cs = getComputedStyle(tile)
+    const fill = cs.backgroundColor
+    const noFill = fill === 'rgba(0, 0, 0, 0)' || fill === 'transparent' || fill === bg
+    const noEdge = parseFloat(cs.borderTopWidth) === 0 || cs.borderTopColor === 'rgba(0, 0, 0, 0)' || cs.borderTopColor === bg
+    const noRing = !cs.boxShadow || cs.boxShadow === 'none'
+    if (noFill && noEdge && noRing) {
+      found.push({ check: 'invisible-tile', what: `a missed letter "${tile.textContent.trim()}" has no tile: no fill, edge or ring` })
+      break
+    }
+  }
+  // 9. Sideways scroll.
+  if (document.documentElement.scrollWidth > vw + 1) found.push({ check: 'sideways', what: `the page is ${document.documentElement.scrollWidth}px wide in a ${vw}px frame` })
+  // 10. The first screen shows a logo; the finish shows a picture.
+  const imgs = [...document.querySelectorAll('img, svg image, [style*="background-image"]')].filter(shown)
+  // One reader for both logo checks, so a logo drawn as a background image is found and measured alike.
+  const imageOf = (i) => i.currentSrc || i.getAttribute('src') || i.getAttribute('href') || i.style.backgroundImage || ''
+  if (step === 'first' && logoHint && !imgs.some((i) => imageOf(i).includes(logoHint))) found.push({ check: 'no-logo', what: `no image from ${logoHint} on the first screen` })
+  // The logo is the first screen's identity: at least half the screen wide.
+  if (step === 'first' && logoHint) {
+    const logo = imgs.find((i) => imageOf(i).includes(logoHint))
+    const w = logo ? logo.getBoundingClientRect().width : 0
+    if (logo && vw < 768 && w < vw * 0.5) found.push({ check: 'small-logo', what: `the logo is ${Math.round((100 * w) / vw)}% of the screen width; it should be at least half` })
+  }
+  if (finished) {
+    const pics = imgs.filter((i) => i.tagName !== 'IMG' || i.naturalWidth > 0).filter((i) => i.getBoundingClientRect().width >= 64)
+    if (!pics.some((i) => !logoHint || !(i.currentSrc || i.getAttribute('src') || '').includes(logoHint))) found.push({ check: 'no-picture', what: 'the finish shows no picture of the answer' })
+    // The finish must hold something to do below the result: Share, Next, a
+    // reason to come back. Header links (How to play) do not count.
+    const board = document.querySelector('[data-guess]')
+    const below = board ? board.getBoundingClientRect().bottom : vh / 3
+    const next = controls.filter((el) => { const r = el.getBoundingClientRect(); return r.top > below && r.bottom <= vh && !el.closest('[data-key]') })
+    if (next.length === 0) found.push({ check: 'dead-end', what: 'the finish has nothing to press below the result' })
+    // A finish that leaves most of the screen empty.
+    const boxes = [...document.querySelectorAll('body *')].filter((el) => shown(el) && el.children.length === 0).map((el) => el.getBoundingClientRect()).filter((r) => r.bottom > 0 && r.top < vh)
+    const lowest = Math.max(0, ...boxes.map((r) => r.bottom))
+    if (vh - lowest > vh * 0.3) found.push({ check: 'empty', what: `the bottom ${Math.round(((vh - lowest) / vh) * 100)}% of the finish is empty` })
+  }
+  return found
+}
+
+// The game's controls that the host page draws over. The game is on another
+// origin, so its controls are read inside its frame, then placed on the host page
+// by the iframe's position and compared with each band the host marks
+// [data-host-chrome]. Compared by position, not by hit testing: the bands let taps
+// through (pointer-events: none), so elementFromPoint would see past them.
+export async function hostCover(page, frame) {
+  const host = await page.evaluate(() => {
+    const f = document.querySelector('iframe')
+    const fr = f ? f.getBoundingClientRect() : { left: 0, top: 0 }
+    const bands = [...document.querySelectorAll('[data-host-chrome]')].map((b) => { const r = b.getBoundingClientRect(); return { name: b.getAttribute('data-host-chrome'), l: r.left, t: r.top, r: r.right, b: r.bottom } }).filter((b) => b.r - b.l > 0 && b.b - b.t > 0)
+    return { fx: fr.left, fy: fr.top, bands }
+  })
+  if (!host.bands.length) return []
+  const ctl = await frame.evaluate(() => [...document.querySelectorAll('button, [role="button"], a[href], [data-key]')].filter((el) => {
+    const r = el.getBoundingClientRect()
+    const cs = getComputedStyle(el)
+    return r.width > 2 && r.height > 2 && cs.visibility !== 'hidden' && cs.display !== 'none'
+  }).map((el) => { const r = el.getBoundingClientRect(); return { name: (el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30), l: r.left, t: r.top, r: r.right, b: r.bottom } }))
+  const found = []
+  for (const c of ctl) {
+    const box = { l: c.l + host.fx, t: c.t + host.fy, r: c.r + host.fx, b: c.b + host.fy }
+    for (const band of host.bands) {
+      const w = Math.min(box.r, band.r) - Math.max(box.l, band.l)
+      const h = Math.min(box.b, band.b) - Math.max(box.t, band.t)
+      if (w > 2 && h > 2) found.push({ check: 'under-host', what: `"${c.name}" is under the host's ${band.name} band by ${Math.round(h)}px` })
+    }
+  }
+  return found
+}

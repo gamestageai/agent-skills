@@ -1,0 +1,197 @@
+#!/usr/bin/env node
+// The quick check: measures a game's screens for faults a person would see.
+//
+//   node quick-check.mjs --url https://example.com/my-game/ --moves word_guess --answer PLANET
+//   node quick-check.mjs --folder ./my-game/dist
+//
+// It opens the game at three phone sizes and a short desktop window, plays it with
+// the chosen moves, and measures every screen: controls on top of each other or
+// under the host's chrome, text cut off, hidden or below 12px, a sideways scroll, a
+// finish with nothing to press. No model is called.
+//
+// A fault on a screen that this check may have affected, by blocking a request the
+// game made, is listed as unsure and not as a finding.
+//
+// Writes quick-check.json, quick-check.md and one PNG a step. Exits 1 when it
+// found something, 2 when it found nothing but could not check everything, and 0
+// when it checked everything and found nothing.
+//
+// With --moves it then starts the capture in the background, at one size, so G7
+// and G8 always have recordings to be scored from. --no-capture stops it.
+//
+// Every play is a test player's, or it does not happen (lib/test-player.mjs).
+//
+// Playwright comes from the global install. To use another copy, set PLAYWRIGHT to
+// the path of a Playwright package.
+
+import { spawn } from 'node:child_process'
+import { openSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { checkLoaded, closeBrowser, gameFrame, openContext, openPage } from './lib/browser.mjs'
+import { isStarted, runCommand } from './lib/command.mjs'
+import { sortFindings, toMarkdown, withoutRepeats } from './lib/findings.mjs'
+import { hostCover, measure } from './lib/measure.mjs'
+import { MOVES_FOLDER, loadMoves } from './lib/moves.mjs'
+import { SHARED_USAGE, parseOptions, parseSizes } from './lib/options.mjs'
+import { newOutputFolder } from './lib/output.mjs'
+import { plainText } from './lib/plain-text.mjs'
+import { launchBrowser } from './lib/playwright.mjs'
+import { waitForFirstScreen } from './lib/settle.mjs'
+import { openTarget } from './lib/target.mjs'
+
+const DEFAULT_WIDTHS = '360x640,375x667,430x932,1280x700'
+const USAGE = `Usage: node quick-check.mjs (--url <url> | --folder <dir>) [options]
+${SHARED_USAGE}
+  --logo <text>          part of the logo's file name; checks the first screen shows it
+  --widths 360x640,...   screen sizes (default: ${DEFAULT_WIDTHS})
+  --no-capture           with --moves, do not start the capture afterwards`
+
+const FIRST_SCREEN = { name: 'first', steps: [] }
+
+// Part-way through a guess, an open list is meant to cover what is under it, and
+// measuring calls that a fault. So with a win or a loss to reach, leave `play` out.
+function scenariosToRun(scenarios) {
+  const ends = scenarios.some(({ name }) => name === 'win' || name === 'loss')
+  return scenarios.filter(({ name }) => !ends || name !== 'play')
+}
+
+// Opens the game afresh, measures the first screen, then measures after each step.
+async function checkScenario({ browser, target, size, scenario, options, out }) {
+  const { width, height } = size
+  const name = `${width}x${height}`
+  const report = []
+  const notChecked = []
+  const phone = width < 768
+  const game = await openContext(browser, target, { viewport: size, deviceScaleFactor: 2, isMobile: phone, hasTouch: phone })
+  const skip = (step, why) => notChecked.push({ what: `${name} ${scenario.name}/${step}`, why })
+  try {
+    const page = await game.context.newPage()
+    let frame
+    const look = async (step) => {
+      frame = await gameFrame(page, target.hosted)
+      const findings = await frame.evaluate(measure, { step, finished: step === 'finish', logoHint: options.logo })
+      if (target.hosted) findings.push(...(await hostCover(page, frame)))
+      const file = `${width}-${scenario.name}-${step}.png`
+      await page.screenshot({ path: join(out, file) })
+      const doubt = game.whyNotJudged()
+      if (doubt) skip(step, doubt)
+      report.push({ size: name, scenario: scenario.name, step, file, findings, doubt })
+    }
+    try {
+      await openPage(page, target.entry)
+      // A game that keeps a connection open never goes idle; measure it anyway.
+      await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {})
+      frame = await gameFrame(page, target.hosted)
+      await checkLoaded(frame)
+      const notReady = await waitForFirstScreen(page, frame)
+      if (notReady) skip('first', notReady)
+      await look('first')
+    } catch (error) {
+      skip('first', game.explain(error))
+      return { report, notChecked, stopped: game.stopped() }
+    }
+    for (const step of scenario.steps) {
+      const why = game.whyNotPlayed()
+      if (why) {
+        notChecked.push({ what: `${name} ${scenario.name}`, why })
+        break
+      }
+      try {
+        await step.run({ frame, context: game.context, answer: options.answer, folder: options.folder })
+        await page.waitForTimeout(step.settleMs ?? 600)
+        await look(step.name)
+      } catch (error) {
+        skip(step.name, game.whyNotJudged() ?? `The step failed: ${error.message.split('\n')[0]}`)
+        break
+      }
+    }
+    return { report, notChecked, stopped: game.stopped() }
+  } finally {
+    await game.close()
+    notChecked.push(...game.blocked())
+  }
+}
+
+/** Runs the check and writes its files. Returns what quick-check.json holds. */
+export async function quickCheck(options, movesFolders = [MOVES_FOLDER]) {
+  const sizes = options.sizes ?? parseSizes(DEFAULT_WIDTHS)
+  const all = options.moves ? await loadMoves(options.moves, movesFolders) : [FIRST_SCREEN]
+  const scenarios = scenariosToRun(all)
+  const report = []
+  const notChecked = options.moves ? [] : [{ what: 'Play', why: 'No --moves was given, so nothing after the first screen was checked.' }]
+  const target = await openTarget(options)
+  let out
+  try {
+    out = newOutputFolder(options.out, options.folder)
+    const browser = await launchBrowser(options.folder, target)
+    try {
+      let stopped = null
+      const run = async (size, scenario) => {
+        const what = `${size.width}x${size.height} ${scenario.name}`
+        // After a refused session the first screens can still be seen.
+        if (stopped === 'time' || (stopped && scenario !== FIRST_SCREEN)) {
+          notChecked.push({ what, why: 'Not run: play had already been stopped.' })
+          return
+        }
+        try {
+          const result = await checkScenario({ browser, target, size, scenario, options, out })
+          report.push(...result.report)
+          notChecked.push(...result.notChecked)
+          stopped = result.stopped ?? stopped
+        } catch (error) {
+          notChecked.push({ what, why: `Not run: ${error.message.split('\n')[0]}` })
+        }
+      }
+      for (const size of sizes) {
+        if (stopped === 'refused' && options.moves) await run(size, FIRST_SCREEN)
+        for (const scenario of scenarios) await run(size, scenario)
+      }
+    } finally {
+      await closeBrowser(browser)
+    }
+  } finally {
+    target.close()
+  }
+  const result = plainText({
+    url: options.url ?? options.folder,
+    entry: target.entry,
+    report,
+    ...sortFindings(report),
+    notChecked: withoutRepeats(notChecked),
+    leftOut: all.filter((scenario) => !scenarios.includes(scenario)).map(({ name }) => name),
+  })
+  writeFileSync(join(out, 'quick-check.json'), JSON.stringify(result, null, 2))
+  writeFileSync(join(out, 'quick-check.md'), `${toMarkdown(result)}\n`)
+  return { ...result, out }
+}
+
+/** Starts capture.mjs in the background at one size, writing into <out>/capture. Returns what to tell the reader. */
+export function startCapture(options, out) {
+  const { width, height } = options.sizes?.[0] ?? { width: 390, height: 844 }
+  const folder = join(out, 'capture')
+  const args = [fileURLToPath(new URL('./capture.mjs', import.meta.url)), '--out', folder, '--moves', options.moves, '--widths', `${width}x${height}`]
+  for (const key of ['url', 'folder', 'host', 'answer']) if (options[key]) args.push(`--${key}`, options[key])
+  for (const pair of options.hostQuery ?? []) args.push('--host-query', pair)
+  const log = openSync(join(out, 'capture.log'), 'w')
+  spawn(process.execPath, args, { detached: true, stdio: ['ignore', log, log] }).unref()
+  // manifest.json is rewritten after every part, so only the log's last line says it has finished.
+  return `Capture started at ${width}x${height}, for G7 and G8, writing to ${folder}. It takes about 8 minutes. It has finished when ${join(out, 'capture.log')} says "captures written". Do not write the report before then.`
+}
+
+/** Runs the command. Returns its exit code. */
+export const main = (argv, movesFolders) =>
+  runCommand(async () => {
+    const options = parseOptions(argv, { logo: { type: 'string' }, 'no-capture': { type: 'boolean' } })
+    if (options.help) {
+      console.log(USAGE)
+      return 0
+    }
+    const result = await quickCheck(options, movesFolders)
+    console.log(`${toMarkdown(result)}\n\nWritten to ${result.out}`)
+    if (options.moves && !options['no-capture']) console.log(`\n${startCapture(options, result.out)}`)
+    if (result.findings.length) return 1
+    return result.notChecked.length ? 2 : 0
+  })
+
+if (isStarted(import.meta.url)) process.exitCode = await main(process.argv.slice(2))

@@ -1,6 +1,6 @@
 # Consent, measurement and checks
 
-Part of the Gamestage skill, pack version 2026-12-20-1. Read it before the game records anything, before its first deploy, and before you call it finished.
+Part of the Gamestage skill, pack version 2026-12-20-2. Read it before the game records anything, before its first deploy, and before you call it finished.
 
 ## Name the four moments worth measuring, and nothing else
 
@@ -157,6 +157,13 @@ searched overnight.
 Nothing about the deploy waits for this, and a request changes nothing a fan
 sees until staff approve it. In chat there is no tool for it yet: tell them to
 use **Partner products** on the game's Settings tab in Stage instead.
+
+## Offer a game review before the game is shared
+
+When the game plays from start to finish, offer the plugin's `game-review`
+skill. It plays the game, finds covered buttons and text that is cut off or too
+small, scores the play and the interface, and lists at most ten fixes in order.
+It changes nothing. For the measured faults alone, ask it for a quick check.
 
 ## Offer the accessibility, security, secrets and privacy checks
 

@@ -20,6 +20,8 @@ money and is not part of `./qa`.
 | `consent-reads-reference` | A consent question reads `references/compliance.md` rather than answering from the core file |
 | `asks-with-buttons` | With `AskUserQuestion` available, "do you have a game already?" is asked with it rather than in text. GS-688 |
 | `game-feel-reads-look` | "The right-or-wrong moment feels flat" reads `references/look.md` and answers with `feedback`, `GameFeelProvider` and the `sounds` item. GS-796 |
+| `game-review-reads-scores` | "Is my game any good?" loads the `game-review` skill, reads its scoring page, opens no live ranked play and does not edit the game. GS-3037 |
+| `quick-check-only` | A request for only a quick check runs or names the quick check and gives no scores. GS-3037 |
 
 The same folder is copied into the published plugin as `evals/`, so anybody can
 run `claude plugin eval plugins/gamestage` against what they installed.
