@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-19-1
+version: 2026-12-20-1
 ---
 
 # Gamestage
 
-Pack version 2026-12-19-1.
-Pack digest da06a265c96f47aa.
+Pack version 2026-12-20-1.
+Pack digest 0c4c47eaf81a5983.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -278,7 +278,7 @@ customer's app, the context wins; on what Gamestage requires (the Engine owns
 the answers, consent, `verify`), this skill wins. If there is none, carry on.
 A chat with the connector has no tool for it yet, so skip it there.
 
-**Always ask where the game runs, with the format and name**: full screen on a phone, fitted in a widget or card, or a big display run by Monterosa Screens. If `create` lists the organisation's placements, ask the person which and pass `--placement <name>`; otherwise pass `--host` (table in "Ask where the game runs"). **If you cannot ask a person** (a run with nobody to answer), do not stop and do not guess a size: if the organisation has one placement, `create` takes it; if it has several, pick the one whose label best fits the brief, pass it with `--placement`, and say in your report which you chose, the others you did not, and that you chose without asking. Without `--placement`, `create` takes the organisation's first placement and lists the others in `placement_question`. **Ask the other design questions beside placement, in this order: placement, splash, logo, icon, tutorial, social services, screens** ("Ask the game's design questions"). With nobody to ask, take the organisation's defaults from `org context` and say so in your report.
+**Always ask where the game runs, with the format and name**: full screen on a phone, fitted in a widget or card, or a big display run by Monterosa Screens. If `create` lists the organisation's placements, ask the person which and pass `--placement <name>`; otherwise pass `--host` (table in "Ask where the game runs"). **If you cannot ask a person** (a run with nobody to answer), do not stop and do not guess a size: if the organisation has one placement, `create` takes it; if it has several, pick the one whose label best fits the brief, pass it with `--placement`, and say in your report which you chose, the others you did not, and that you chose without asking. Without `--placement`, `create` takes the organisation's first placement and lists the others in `placement_question`. **Ask the other design questions beside placement, in this order: placement, splash, logo, icon, tutorial, social services, screens, leaderboard** ("Ask the game's design questions"). With nobody to ask, take the organisation's defaults from `org context` and say so in your report.
 
 **If the organisation has starters, start from one** (`gamestage org starter list`,
 then `create --starter <name>`), and say which one you used. If `create` names several, ask which. Pick a format the list says it plays: `create` refuses any other.
@@ -780,6 +780,11 @@ first:
    something next").
 8. **Screens.** Whether the game will appear on a big screen (see "Make the
    game social", last paragraph).
+9. **Leaderboard.** Whether the result shows where the player came. Recommend
+   yes when players score differently on the same round, and no when most would
+   tie or the format keeps no score. On a yes, ask whether players may type a
+   nickname, or keep the made-up name every player gets (see "Build the game's
+   screens").
 
 **Record each answer in your report**, with the choice, the alternative and
 what changes if they pick the other. **With nobody to ask**, take the
@@ -873,16 +878,27 @@ says. Keep
 controls out of the host's insets (see "Ask where the game runs"). Every word
 is a Studio setting, never a page constant.
 
-**The leaderboard is its own step after the result, or a tab in a game with a
-nav, never stacked under the result.** The finish shows the result, the main
-action (Play again or Next), Share, and one quieter button, "Leaderboard",
-whose word is a Studio label. The fan's own place may stay on the finish as
-one line, such as "Ranked 1 of 4". The button opens the board as a screen of
-its own: the heading, the fan's row highlighted, Choose your name where the
-format has it, then the main action and Back. Back, and the device's back
-button, return to the finish. Move focus to the board's heading when it opens
-and back to the Leaderboard button when it closes. The arcade and quiz
-starters from `gamestage create` work this way.
+**Never stack the full leaderboard under the result.** The finish shows the
+result, the main action (Play again or Next), Share, and then either a short
+board (the top three and the player's own place) or one quieter button,
+"Leaderboard". Both open the full board as a tab or a screen of its own, with
+the heading, the player's row highlighted, and a way back. Back, and the
+device's back button, return to the finish. Move focus to the board's heading
+when it opens, and back to the button that opened it when it closes. The words
+are Studio labels. The arcade and quiz starters from `gamestage create` already
+have a board and a name step: keep theirs.
+
+**In a React game, install the board rather than building it:**
+`npx gamestage-ui add game-leaderboard`. Read the scores once, after the round
+is over, with `const board = useGameLeaderboard(game.client)`. Draw
+`<GameLeaderboard board={board} onOpen={openBoard} />` on the finish and
+`<GameLeaderboard board={board} view="full" showTitle={false} />` in the tab or
+screen. It shows ranks, scores and times as the Engine sent them, so never sort
+them in the page. Add `--overwrite` when the game already has `leaderboard`,
+after committing: it replaces edits to those files. For nicknames, set
+`identity.nicknames: true` in `gamestage.yaml`, deploy, and pass `nicknames`.
+Arcade games do not take typed nicknames. A game that is not React calls
+`game.client.getLeaderboard()` and draws its own rows.
 
 **A word guess adds five things, and `WordBoard` already does the first two**:
 tiles from the Engine's marks, the used letters with their marks, typing from
