@@ -1,6 +1,6 @@
 # Look and assets
 
-Part of the Gamestage skill, pack version 2026-12-20-2. Read it before you build or restyle the interface, or draw any asset.
+Part of the Gamestage skill, pack version 2026-12-21-1. Read it before you build or restyle the interface, or draw any asset.
 
 ## Ask how the game should look, when you are building its interface
 
@@ -341,6 +341,14 @@ is lost (see "Build the loading state and the reconnection handling"). Move betw
 says. Keep
 controls out of the host's insets (see "Ask where the game runs"). Every word
 is a Studio setting, never a page constant.
+
+**The finish is one page that scrolls, with nothing held in place.** In this
+order: the score, the main action and Share side by side under it, the short
+leaderboard, more games, any offer, the links row. Never pin its buttons to the
+foot of the screen and never put part of it in a scrolling box of its own: on a
+phone that squeezes the leaderboard into a slot a few rows tall. A fixed button
+belongs to the round, where the fan presses it again and again. Gamestage UI's
+`ResultScreen` does this; pass the leaderboard and the rest as its children.
 
 **Never stack the full leaderboard under the result.** The finish shows the
 result, the main action (Play again or Next), Share, and then either a short

@@ -1,6 +1,6 @@
 # Building the page
 
-Part of the Gamestage skill, pack version 2026-12-20-2. Read it while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings.
+Part of the Gamestage skill, pack version 2026-12-21-1. Read it while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings.
 
 ## Ask where the game runs, and make it load smoothly and fast
 
@@ -90,6 +90,15 @@ the match as a thin strip with unreadable text and no hint to turn the phone.
    known, in a box the game's size, so the game replaces it in one step. Never
    "Loading…" on its own. Scaffolds from `create` do both of these already; keep
    them. With Gamestage UI, use `Loading`.
+   In a React game, put the logo in `index.html` as well, in a box fixed to the
+   screen (`position: fixed; inset: 0 0 auto; height: 100svh`), so it shows
+   before the script runs and the consent strip cannot move it. Give that first
+   picture an empty `alt`: the game's name lives in Studio. Show the bar only
+   after about 350 milliseconds. Then hand over rather than cut: glide the logo
+   to its place on the start screen over half a second and fade the rest in
+   behind it, or only fade under reduced motion. Use a still logo file. An
+   animated one plays again when the start screen draws it, which looks like a
+   stutter.
 3. **Say when it is playable.** When the round is drawn or has failed, call
    `window.gamestageReady()` (scaffolds define it), or
    `performance.mark("gamestage:playable")` if your page does not have it.

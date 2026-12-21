@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-20-2
+version: 2026-12-21-1
 ---
 
 # Gamestage
 
-Pack version 2026-12-20-2.
-Pack digest 5d93fc709c5d4ae3.
+Pack version 2026-12-21-1.
+Pack digest b75e1fa565299c89.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -878,6 +878,14 @@ says. Keep
 controls out of the host's insets (see "Ask where the game runs"). Every word
 is a Studio setting, never a page constant.
 
+**The finish is one page that scrolls, with nothing held in place.** In this
+order: the score, the main action and Share side by side under it, the short
+leaderboard, more games, any offer, the links row. Never pin its buttons to the
+foot of the screen and never put part of it in a scrolling box of its own: on a
+phone that squeezes the leaderboard into a slot a few rows tall. A fixed button
+belongs to the round, where the fan presses it again and again. Gamestage UI's
+`ResultScreen` does this; pass the leaderboard and the rest as its children.
+
 **Never stack the full leaderboard under the result.** The finish shows the
 result, the main action (Play again or Next), Share, and then either a short
 board (the top three and the player's own place) or one quieter button,
@@ -1705,6 +1713,15 @@ the match as a thin strip with unreadable text and no hint to turn the phone.
    known, in a box the game's size, so the game replaces it in one step. Never
    "Loading…" on its own. Scaffolds from `create` do both of these already; keep
    them. With Gamestage UI, use `Loading`.
+   In a React game, put the logo in `index.html` as well, in a box fixed to the
+   screen (`position: fixed; inset: 0 0 auto; height: 100svh`), so it shows
+   before the script runs and the consent strip cannot move it. Give that first
+   picture an empty `alt`: the game's name lives in Studio. Show the bar only
+   after about 350 milliseconds. Then hand over rather than cut: glide the logo
+   to its place on the start screen over half a second and fade the rest in
+   behind it, or only fade under reduced motion. Use a still logo file. An
+   animated one plays again when the start screen draws it, which looks like a
+   stutter.
 3. **Say when it is playable.** When the round is drawn or has failed, call
    `window.gamestageReady()` (scaffolds define it), or
    `performance.mark("gamestage:playable")` if your page does not have it.
@@ -2287,10 +2304,11 @@ const game = await gamestage.start({
 screen or beside a bottom nav. Without it the row goes where the Your progress
 link was mounted, else the page's last `<footer>`, else the end of the page.
 
-**The links row is the library's.** "Your progress", "Privacy settings" and
-"Report copyright infringement" sit in one centred row of small links that the
-client draws, sizes and colours from the page's own text colour, and keeps last
-in its place. A game never styles or moves these links, and its own controls
+**The links row is the library's.** One small control, "Privacy and help", opens
+"Your progress", "Privacy settings" and "Copyright" sideways on the same line.
+The client draws it, sizes and colours it from the page's own text colour, and
+keeps it last in its place. Show it on the start and result screens; it does not
+have to be on screen during a round. A game never styles or moves these links, and its own controls
 never sit below them.
 In a Gamestage UI game, use the `consent` component and pass
 `consentBanner: false`, because the component draws the same banner itself.
