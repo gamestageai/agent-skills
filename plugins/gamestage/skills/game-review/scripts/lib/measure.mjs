@@ -3,7 +3,7 @@
 
 // Runs inside the game's page, so it can use nothing from outside itself.
 // Returns the findings for this screen: [{ check, what }].
-export function measure({ step, finished, logoHint }) {
+export function measure({ step, finished, logoHint, strictScroll }) {
   const found = []
   const vw = innerWidth
   const vh = innerHeight
@@ -110,9 +110,12 @@ export function measure({ step, finished, logoHint }) {
     const root = document.scrollingElement
     return root.scrollHeight > root.clientHeight + 1 && getComputedStyle(document.body).overflowY !== 'hidden'
   }
+  // With strictScroll, a page that has to scroll to reach a control is a finding too:
+  // only a list scrolling inside a box that ends on screen, or a footer, may hide one.
+  const reachable = strictScroll ? (el) => Boolean(el.closest('footer')) || (scrollBox(el)?.bottom ?? Infinity) <= vh + 1 : scrollsTo
   for (const el of controls) {
     const r = el.getBoundingClientRect()
-    if ((r.bottom > vh + 1 && !scrollsTo(el)) || r.right > vw + 1 || r.left < -1) found.push({ check: 'off-screen', what: `"${name(el)}" ends at ${Math.round(r.right)}x${Math.round(r.bottom)} in a ${vw}x${vh} frame` })
+    if ((r.bottom > vh + 1 && !reachable(el)) || r.right > vw + 1 || r.left < -1) found.push({ check: 'off-screen', what: `"${name(el)}" ends at ${Math.round(r.right)}x${Math.round(r.bottom)} in a ${vw}x${vh} frame` })
   }
   // Text with a node of its own.
   const texts = [...document.querySelectorAll('body *')].filter((el) => shown(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))

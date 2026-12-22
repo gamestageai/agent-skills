@@ -28,11 +28,22 @@ function loadPlaywright(gameFolder) {
   throw new Error('Playwright is not installed globally. Run: npm install -g playwright && npx playwright install chromium')
 }
 
+// GAME_REVIEW_CHROME: the browser to start, in place of Playwright's own.
+// GAME_REVIEW_PROXY: a proxy every request goes through, so a locked-down machine
+// can keep the browser behind its allowlist. Loopback addresses skip it.
+export function launchOptions({ served } = {}, env = process.env) {
+  return {
+    args: served ? NO_DIRECT_WEBRTC : [],
+    ...(env.GAME_REVIEW_CHROME ? { executablePath: env.GAME_REVIEW_CHROME } : {}),
+    ...(env.GAME_REVIEW_PROXY ? { proxy: { server: env.GAME_REVIEW_PROXY, bypass: '<-loopback>,127.0.0.1,localhost' } } : {}),
+  }
+}
+
 /** Starts the browser, for a game at an address or for one served from its folder. */
-export async function launchBrowser(gameFolder, { served } = {}) {
+export async function launchBrowser(gameFolder, target = {}) {
   const { chromium } = loadPlaywright(gameFolder)
   try {
-    return await chromium.launch({ args: served ? NO_DIRECT_WEBRTC : [] })
+    return await chromium.launch(launchOptions(target))
   } catch (error) {
     if (/Executable doesn't exist/.test(error.message)) throw new Error('Playwright has no browser yet. Run: npx playwright install chromium')
     throw error

@@ -3,6 +3,7 @@
 //
 //   node quick-check.mjs --url https://example.com/my-game/ --moves word_guess --answer PLANET
 //   node quick-check.mjs --folder ./my-game/dist
+//   node quick-check.mjs --url https://example.com/my-game/ --strict-scroll --reduced-motion
 //
 // It opens the game at three phone sizes and a short desktop window, plays it with
 // the chosen moves, and measures every screen: controls on top of each other or
@@ -22,7 +23,8 @@
 // Every play is a test player's, or it does not happen (lib/test-player.mjs).
 //
 // Playwright comes from the global install. To use another copy, set PLAYWRIGHT to
-// the path of a Playwright package.
+// the path of a Playwright package. GAME_REVIEW_CHROME names the browser to start,
+// and GAME_REVIEW_PROXY a proxy for everything it loads (lib/playwright.mjs).
 
 import { spawn } from 'node:child_process'
 import { openSync, writeFileSync } from 'node:fs'
@@ -45,6 +47,9 @@ const USAGE = `Usage: node quick-check.mjs (--url <url> | --folder <dir>) [optio
 ${SHARED_USAGE}
   --logo <text>          part of the logo's file name; checks the first screen shows it
   --widths 360x640,...   screen sizes (default: ${DEFAULT_WIDTHS})
+  --strict-scroll        a control the page must scroll to reach is a finding;
+                         only a footer or a list scrolling inside the screen may hide one
+  --reduced-motion       measure with reduced motion on, so a screen is not caught mid-animation
   --no-capture           with --moves, do not start the capture afterwards`
 
 const FIRST_SCREEN = { name: 'first', steps: [] }
@@ -63,14 +68,14 @@ async function checkScenario({ browser, target, size, scenario, options, out }) 
   const report = []
   const notChecked = []
   const phone = width < 768
-  const game = await openContext(browser, target, { viewport: size, deviceScaleFactor: 2, isMobile: phone, hasTouch: phone })
+  const game = await openContext(browser, target, { viewport: size, deviceScaleFactor: 2, isMobile: phone, hasTouch: phone, ...(options['reduced-motion'] ? { reducedMotion: 'reduce' } : {}) })
   const skip = (step, why) => notChecked.push({ what: `${name} ${scenario.name}/${step}`, why })
   try {
     const page = await game.context.newPage()
     let frame
     const look = async (step) => {
       frame = await gameFrame(page, target.hosted)
-      const findings = await frame.evaluate(measure, { step, finished: step === 'finish', logoHint: options.logo })
+      const findings = await frame.evaluate(measure, { step, finished: step === 'finish', logoHint: options.logo, strictScroll: Boolean(options['strict-scroll']) })
       if (target.hosted) findings.push(...(await hostCover(page, frame)))
       const file = `${width}-${scenario.name}-${step}.png`
       await page.screenshot({ path: join(out, file) })
@@ -182,7 +187,7 @@ export function startCapture(options, out) {
 /** Runs the command. Returns its exit code. */
 export const main = (argv, movesFolders) =>
   runCommand(async () => {
-    const options = parseOptions(argv, { logo: { type: 'string' }, 'no-capture': { type: 'boolean' } })
+    const options = parseOptions(argv, { logo: { type: 'string' }, 'no-capture': { type: 'boolean' }, 'strict-scroll': { type: 'boolean' }, 'reduced-motion': { type: 'boolean' } })
     if (options.help) {
       console.log(USAGE)
       return 0
