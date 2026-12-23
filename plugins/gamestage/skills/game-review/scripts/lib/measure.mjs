@@ -147,15 +147,27 @@ export function measure({ step, finished, logoHint, strictScroll }) {
     if (caps && px <= 14 && parseFloat(cs.letterSpacing) > 0.5 && !el.closest('[data-key], button')) found.push({ check: 'eyebrow', what: `"${t.slice(0, 40)}" is a small spaced capital label` })
   }
   // 7. The same sentence on screen twice.
+  // Copies that each sit in a different question are content: two matches on the same court. A copy's
+  // question is the smallest box round it that holds two or more answers.
+  const answers = [...document.querySelectorAll('[role="radio"], input[type="radio"], button[aria-pressed]')]
+  const questionOf = (el) => {
+    let box = el.parentElement
+    while (box && answers.filter((a) => box.contains(a)).length < 2) box = box.parentElement
+    return box
+  }
+  const eachInItsOwnQuestion = (copies) => {
+    const boxes = copies.map(questionOf)
+    return boxes.every((box, i) => box && copies.every((c, j) => i === j || !box.contains(c)))
+  }
   const seen = new Map()
   for (const el of texts) {
     if (el.closest('[data-key]')) continue
     const t = el.textContent.trim().replace(/\s+/g, ' ')
     if (t.length < 15) continue
     if (texts.some((o) => o !== el && o.contains(el) && o.textContent.trim().replace(/\s+/g, ' ') === t)) continue
-    seen.set(t, (seen.get(t) ?? 0) + 1)
+    seen.set(t, [...(seen.get(t) ?? []), el])
   }
-  for (const [t, n] of seen) if (n > 1) found.push({ check: 'duplicate', what: `"${t.slice(0, 50)}" is on screen ${n} times` })
+  for (const [t, copies] of seen) if (copies.length > 1 && !eachInItsOwnQuestion(copies)) found.push({ check: 'duplicate', what: `"${t.slice(0, 50)}" is on screen ${copies.length} times` })
   // 8. A tile letter outside its tile.
   for (const tile of document.querySelectorAll('[data-guess] [data-gs-mark], [data-guess] [data-mark], .wg-tile')) {
     if (!shown(tile) || !tile.textContent.trim()) continue

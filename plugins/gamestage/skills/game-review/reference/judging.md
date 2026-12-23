@@ -22,7 +22,7 @@ Each judge returns a score for each of its areas, and its findings in this shape
 
 ```yaml
 - area: G2
-  serious: false
+  embarrassing: false
   where: the board, after a wrong guess, 390 wide
   found: a right and a wrong guess shake the same way for 300ms
   fix: shake on a wrong guess only, and fill the row with the right colour on a right one
@@ -42,9 +42,9 @@ Each judge returns a score for each of its areas, and its findings in this shape
 
 | Verdict | When |
 | --- | --- |
-| Ready | Every area is 4 or above, and nothing is serious |
-| Fix first | The lowest area is 3, or an area could not be scored, and nothing is serious |
-| Not ready | Any area is 2 or below, or anything is serious |
+| Ready | Every area is 4 or above, and nothing is embarrassing |
+| Fix first | The lowest area is 3, or an area could not be scored, and nothing is embarrassing |
+| Not ready | Any area is 2 or below, or anything is embarrassing, confirmed or not |
 
 ## Report
 
@@ -80,5 +80,5 @@ Game <total> of <5 for each area scored>. Interface <total> of <5 for each area 
 - <Everything the scripts listed, every area with no score, and findings dropped: how many.>
 ```
 
-List every area, with a score from 0 to 5 or "Not scored" and the reason. Give at most ten fixes, serious ones first. Scores are a judgement by a model:
+List every area, with a score from 0 to 5 or "Not scored" and the reason. Give at most ten fixes, embarrassing ones first. Scores are a judgement by a model:
 compare them with this game's last review, never with another game's.

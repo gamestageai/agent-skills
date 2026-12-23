@@ -121,7 +121,7 @@ async function checkScenario({ browser, target, size, scenario, options, out }) 
 /** Runs the check and writes its files. Returns what quick-check.json holds. */
 export async function quickCheck(options, movesFolders = [MOVES_FOLDER]) {
   const sizes = options.sizes ?? parseSizes(DEFAULT_WIDTHS)
-  const all = options.moves ? await loadMoves(options.moves, movesFolders) : [FIRST_SCREEN]
+  const all = options.moves ? await loadMoves(options.moves, movesFolders, options) : [FIRST_SCREEN]
   const scenarios = scenariosToRun(all)
   const report = []
   const notChecked = options.moves ? [] : [{ what: 'Play', why: 'No --moves was given, so nothing after the first screen was checked.' }]

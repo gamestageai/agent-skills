@@ -50,11 +50,13 @@ would raise it.
   unscored and say why.
 - **An area nobody could judge has no score.** Name it under "Not checked".
 
-## Serious findings
+## Embarrassing findings
 
-Mark a finding **serious** when a player or a customer who saw it would lose confidence in the game.
-These are always serious: a control that cannot be read or that misleads, a lost game, and text
-below AA contrast.
+Mark a finding **embarrassing** when a player or a customer who saw it would lose confidence in the
+game. These are always embarrassing: a control that cannot be read or that misleads, a lost game, and
+text below AA contrast. One embarrassing finding makes the game Not ready, whatever the scores.
 
-A serious finding needs a picture, a recording or a measurement that shows it. One seen only in the
-code is "serious, unconfirmed", and counts until somebody looks.
+An embarrassing finding needs a picture, a recording or a measurement that shows it. One seen only in
+the code, or in a picture the scripts could not finish, is "embarrassing, unconfirmed". It still
+makes the game Not ready until a picture, a recording or a measurement shows it is wrong. Then drop
+it, and say so in the report.

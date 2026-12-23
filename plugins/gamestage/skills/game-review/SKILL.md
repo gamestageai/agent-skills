@@ -57,7 +57,7 @@ If someone asks only for a quick check, run it, confirm each finding in its pict
 | --- | --- |
 | The player types a hidden word on a board | `--moves word_guess --answer <word>` |
 | The player searches for a person or thing and picks it from a list | `--moves player_guess --answer "<name>"` |
-| The player answers questions one at a time and gets a score | `--moves quiz` |
+| The player answers questions one at a time and gets a score | `--moves quiz`. Add `--answer '<the questions as JSON>'` (`[{"question", "options": [...], "answer": "a"}]`) to also play a win and a loss |
 | Anything else | None yet. Run both scripts without `--moves`, then play it yourself as `reference/play.md` says |
 
 Choose by how the game is played, not by its Gamestage format. The moves find the board and the

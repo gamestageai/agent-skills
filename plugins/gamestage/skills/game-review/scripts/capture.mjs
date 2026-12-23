@@ -46,9 +46,9 @@ export function parseCaptureOptions(argv) {
   return { ...options, scenarios, seconds: Number(seconds) }
 }
 
-async function chosenScenarios({ moves, scenarios: wanted }, movesFolders) {
+async function chosenScenarios({ moves, scenarios: wanted, answer }, movesFolders) {
   if (!moves) return []
-  const all = await loadMoves(moves, movesFolders)
+  const all = await loadMoves(moves, movesFolders, { answer })
   const unknown = wanted.find((name) => !all.some((scenario) => scenario.name === name))
   if (unknown) throw new Error(`No scenario "${unknown}" in ${moves}. Choose one of: ${all.map((scenario) => scenario.name).join(', ')}.`)
   return wanted.length ? all.filter((scenario) => wanted.includes(scenario.name)) : all
