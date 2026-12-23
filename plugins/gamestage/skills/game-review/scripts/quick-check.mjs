@@ -8,7 +8,9 @@
 // It opens the game at three phone sizes and a short desktop window, plays it with
 // the chosen moves, and measures every screen: controls on top of each other or
 // under the host's chrome, text cut off, hidden or below 12px, a sideways scroll, a
-// finish with nothing to press. No model is called.
+// finish with nothing to press. No model is called. Without --moves, a Gamestage
+// start screen is passed with Play, and the game is looked at once with the consent
+// card still open, then measured after the card is refused.
 //
 // A fault on a screen that this check may have affected, by blocking a request the
 // game made, is listed as unsure and not as a finding.
@@ -40,6 +42,7 @@ import { newOutputFolder } from './lib/output.mjs'
 import { plainText } from './lib/plain-text.mjs'
 import { launchBrowser } from './lib/playwright.mjs'
 import { waitForFirstScreen } from './lib/settle.mjs'
+import { firstVisit, pastStart } from './lib/start.mjs'
 import { openTarget } from './lib/target.mjs'
 
 const DEFAULT_WIDTHS = '360x640,375x667,430x932,1280x700'
@@ -89,6 +92,18 @@ async function checkScenario({ browser, target, size, scenario, options, out }) 
       await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {})
       frame = await gameFrame(page, target.hosted)
       await checkLoaded(frame)
+      // With no moves, measure the game rather than a Gamestage start screen drawn over it.
+      if (scenario === FIRST_SCREEN) {
+        await pastStart(frame, {
+          firstVisit: async () => {
+            const findings = await frame.evaluate(firstVisit)
+            const file = `${width}-first-visit.png`
+            await page.screenshot({ path: join(out, file) })
+            report.push({ size: name, scenario: scenario.name, step: 'first visit', file, findings })
+          },
+        })
+        frame = await gameFrame(page, target.hosted)
+      }
       const notReady = await waitForFirstScreen(page, frame)
       if (notReady) skip('first', notReady)
       await look('first')

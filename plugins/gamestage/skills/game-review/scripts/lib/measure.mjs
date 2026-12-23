@@ -5,8 +5,11 @@
 // Returns the findings for this screen: [{ check, what }].
 export function measure({ step, finished, logoHint, strictScroll }) {
   const found = []
-  const vw = innerWidth
-  const vh = innerHeight
+  // The screen, not the page: a phone frame widens innerWidth to fit a page that
+  // is too wide, which would measure the page against itself.
+  const root = document.scrollingElement ?? document.documentElement
+  const vw = root.clientWidth || innerWidth
+  const vh = root.clientHeight || innerHeight
   const shown = (el) => {
     const r = el.getBoundingClientRect()
     const cs = getComputedStyle(el)
@@ -195,7 +198,7 @@ export function measure({ step, finished, logoHint, strictScroll }) {
     }
   }
   // 9. Sideways scroll.
-  if (document.documentElement.scrollWidth > vw + 1) found.push({ check: 'sideways', what: `the page is ${document.documentElement.scrollWidth}px wide in a ${vw}px frame` })
+  if (root.scrollWidth > vw + 1) found.push({ check: 'sideways', what: `the page is ${root.scrollWidth}px wide in a ${vw}px frame` })
   // 10. The first screen shows a logo; the finish shows a picture.
   const imgs = [...document.querySelectorAll('img, svg image, [style*="background-image"]')].filter(shown)
   // One reader for both logo checks, so a logo drawn as a background image is found and measured alike.

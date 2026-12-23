@@ -1,0 +1,80 @@
+// Gets the quick check past a Gamestage start screen and into the game, and looks
+// at the game once before the consent card is answered.
+
+const PLAY = '.gs-boot__play'
+const REJECT = { name: 'Reject all' }
+
+/**
+ * Presses Play on a Gamestage start screen, then refuses the consent card, as a
+ * test should. `firstVisit` runs first, with the card still open. Returns false
+ * when there was no start screen. Play pulses, so it is pressed without waiting
+ * for it to stand still.
+ */
+export async function pastStart(frame, { waitMs = 3000, firstVisit = null } = {}) {
+  const play = frame.locator(PLAY)
+  const reject = frame.getByRole('button', REJECT)
+  const ready = await play.waitFor({ state: 'visible', timeout: waitMs }).then(() => true, () => false)
+  const consent = async (timeout) => {
+    if (!firstVisit || !(await reject.waitFor({ state: 'visible', timeout }).then(() => true, () => false))) return
+    await frame.waitForTimeout(1000)
+    await firstVisit()
+  }
+  if (!ready) {
+    await consent(500)
+    return false
+  }
+  await play.click({ force: true, timeout: 5000 })
+  await play.waitFor({ state: 'hidden', timeout: 10_000 }).catch(() => {})
+  await consent(2000)
+  await reject.click({ timeout: 2000 }).catch(() => {})
+  await frame.waitForTimeout(1500)
+  return true
+}
+
+// Every other check runs after the consent card is refused, so a card that pushes
+// the answers off the screen would never be seen.
+// Runs in the page. A question fails when an answer is still covered once scrolled to, or when none of
+// its answers shows at all while a button on screen is greyed out: the player has no sign of what is left.
+export function firstVisit() {
+  const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getBoundingClientRect().height > 2
+  const card = [...document.querySelectorAll('.gs-consent__card, .gs-consent')].find(shown)
+  // A dialog over the whole game has to be answered first, so nothing behind it is lost.
+  if (!card || [...document.querySelectorAll('dialog:modal, [aria-modal="true"]')].some(shown)) return []
+  const isAnswer = '[role="radio"], input[type="radio"], button[aria-pressed]'
+  const answers = [...document.querySelectorAll(isAnswer)]
+    .map((el) => (el.matches('input') ? el.closest('label') ?? el : el))
+    .filter((el) => shown(el) && !card.contains(el) && !el.disabled && getComputedStyle(el).pointerEvents !== 'none')
+  const questions = new Map()
+  for (const el of answers) {
+    let box = el.parentElement
+    while (box && answers.filter((a) => box.contains(a)).length < 2) box = box.parentElement
+    if (box) questions.set(box, [...(questions.get(box) ?? []), el])
+  }
+  const at = (el, part) => {
+    const r = el.getBoundingClientRect()
+    return document.elementFromPoint(r.left + r.width / 2, r.top + r.height * part)
+  }
+  const words = (el) => (el?.getAttribute('aria-label') || el?.innerText || el?.className || 'the page').toString().trim().replace(/\s+/g, ' ').slice(0, 40)
+  const list = (els) => els.slice(0, 4).map((el) => `"${words(el)}"`).join(', ')
+  const greyed = [...document.querySelectorAll('button:disabled, button[aria-disabled="true"]')].find((b) => shown(b) && !b.matches(isAnswer) && b.contains(at(b, 0.5)))
+  const out = greyed && [...questions.values()].find((els) => !els.some((el) => [0.1, 0.5, 0.9].some((part) => el.contains(at(el, part)))))
+  const found = out ? [{ check: 'blocked-answer', what: `with the consent card open, none of the answers ${list(out)} is on screen and "${words(greyed)}" is greyed out, so a new player is stuck` }] : []
+  const before = [...document.querySelectorAll('*')].map((el) => [el, el.scrollTop])
+  // A script can scroll a box with hidden overflow and a player cannot, so those are put back each time.
+  const hidden = (el) => ['hidden', 'clip'].includes(getComputedStyle(el).overflowY)
+  const fixedBoxes = before.filter(([el]) => hidden(el) || (el === document.scrollingElement && hidden(document.body)))
+  for (const els of questions.values()) {
+    let over = null
+    const stuck = els.filter((el) => {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' })
+      for (const [box, top] of fixedBoxes) if (box.scrollTop !== top) box.scrollTo({ top, behavior: 'instant' })
+      const top = at(el, 0.5)
+      if (el.contains(top)) return false
+      over ??= top?.closest('button, .gs-consent') ?? top
+      return true
+    })
+    if (stuck.length) found.push({ check: 'blocked-answer', what: `with the consent card open, the answers ${list(stuck)} cannot be reached even by scrolling: "${words(over)}" is in the way` })
+  }
+  for (const [el, top] of before) if (el.scrollTop !== top) el.scrollTo({ top, behavior: 'instant' })
+  return found
+}
