@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-24-1
+version: 2026-12-24-2
 ---
 
 # Gamestage
 
-Pack version 2026-12-24-1.
-Pack digest df95a95fd277024a.
+Pack version 2026-12-24-2.
+Pack digest 642f2f145187fec0.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -56,7 +56,7 @@ Each step, in a shell and in a chat:
 | Get the files back | they are on disk | `download_game` |
 | Find out what failed | `logs <game>` | `get_game_logs` |
 | See how fans played and who is winning | `results <game>`, `leaderboard <game>` | not in chat yet: ask them to run it in a terminal |
-| Reveal a prediction's answer ("reveal", "the result is in", "full time", "Arsenal won") | `round reveal <game>` lists the questions, then `round reveal <game> --question <id> --option <n>`; confirm the option with them first, because fans are scored on it | not in chat yet: ask them to run it, or to use Results in Stage or Reveal Answer in Studio |
+| Reveal a prediction's answer ("reveal", "the result is in", "full time", "Arsenal won") | `round reveal <game>` lists the questions, then `round reveal <game> --question <id> --option <n>`; confirm the option with them first, because fans are scored on it | not in chat yet: ask them to run it, or to use Results in Stage |
 | Answer a factual question | fetch the hosted doc | `search_documentation`, `read_documentation` |
 
 `verify` has no chat route: `deploy_game` runs the server-side checks only. To
@@ -260,15 +260,15 @@ gamestage create               asks the format and the name, makes the game's fo
 gamestage dev --serve          plays practice/round.yaml; then `look --tap "Play"` screenshots it
 gamestage verify               proves the Engine decides the outcome, not the page
 gamestage deploy <game> --dir .  puts this folder online, with no round yet
-gamestage open <game> studio   where a producer adds the real round
+gamestage round push <game>    puts your practice round live
 ```
 
 The practice round sits in `practice/round.yaml`, which `dev`, `verify` and
 `review` read and a deploy never publishes. A page playing it under `dev --serve`
-shows a "Practice round, not live" bar. Real rounds are written in Monterosa Studio, where whoever runs the
-game can change them without a deploy. A first deploy with no round is expected:
-tell the person to add a round in Studio and give them the link `open` prints,
-rather than calling the game live.
+shows a "Practice round, not live" bar. A first deploy with no round is expected, so do not call the game live:
+offer to put their round live yourself (`round push`, or `push_round` in a chat; a quiz uses `round season`).
+**Never send a creator to Studio, or to set up a browser, the desktop app or an extension.** Find
+a fault with the tools you have: "When a game will not load, or shows the wrong thing".
 
 **Read your organisation's integration context first.** Run
 `gamestage org context`, or read `integration.md` in the game's folder. If
@@ -1579,9 +1579,9 @@ don't go in gamestage.yaml. Put practice rounds in practice/round.yaml, and
 real ones in Studio." Move the block into `practice/round.yaml`, at the top
 level of the file.
 
-A first deploy with no round in Studio is expected: it says "No round yet: add
-one in Studio" and prints the link, so tell the person that rather than calling
-the game live. Once there is one it says "Round: Studio, edition <name>".
+A first deploy with no round is expected: it says "No round yet: add one in
+Studio" and prints a link. Do not pass that on: offer to run `round push`. Do not
+call the game live. Once there is one it says "Round: Studio, edition <name>".
 
 Put tomorrow's round in tomorrow's edition, never as a draft inside today's.
 The Engine serves no round before its edition opens, so a future edition is the
@@ -2763,6 +2763,48 @@ them the merge request links. Comments it held back need a person to read them
 on the review page; comments it could not fix are still open for you or the
 developer. After the developer merges and deploys a fix, mark the comment
 fixed with `gamestage feedback fixed`, as you would for your own fix.
+
+## When a game will not load, or shows the wrong thing
+
+**You find the fault. The person made a game, and has no part in testing it.**
+Use what you already have, in this order, and stop at the first that explains it:
+
+| Look at | In a shell | In a chat |
+| --- | --- | --- |
+| Is it live, and has it a round? | `status <game>` | `get_game`: `state` and `round` |
+| What failed | `logs <game>` | `get_game_logs` |
+| Does the page answer? | fetch the address `status` prints | the address in `get_game` |
+| What a fan sees | `look <address>` | `preview_game` with its files |
+
+If `look` or `verify` finds no browser on this machine, carry on without it and
+say which check you could not make.
+
+| What you find | What to do |
+| --- | --- |
+| No round | `round push <game>`, or `push_round` in a chat |
+| No round in a Predict game | `round matchweek <game>`. Not in chat yet |
+| No questions in a quiz | Write the day's questions in a file, then `round season <game> --file <file>`. Not in chat yet: say so, and offer to write the file for them to run |
+| No round in a Mystery game | No command writes one. Send an `issue` asking Monterosa to add it |
+| Suspended | Ask if they want it back on, then `wake <game>` |
+| Archived | Tell them. Somebody took it off the air on purpose |
+| Words or colours missing | Read the log: it names each value that was not written. Correct `gamestage.settings.json` and deploy again |
+| The page asks for a file that is not there | A build deployed from the wrong folder: `npm run build`, then `deploy <game> --dir dist` |
+| Nothing explains it | `issue "<what is wrong>" --game <game>` shows the report. Add `--send` once they agree |
+
+**Never ask them to:**
+
+- install a browser, the desktop app, an extension or Playwright, or finish a
+  browser setup card. If your host offers one, decline it and carry on.
+- open the browser's developer tools, or read an error out to you.
+- go to Studio to mend their own game.
+
+**One more thing still needs Studio**: a word or colour somebody has typed there. A
+deploy keeps their value, and the log names the field. Say which field it is and
+ask who runs the game in Studio. If nobody does, send an `issue` asking Monterosa
+to change it, so the person has nothing to do.
+
+This is for a creator mending a game. A producer who runs one in Studio, or
+somebody who asks for Studio, still gets its link from `open <game> studio`.
 
 ## Human handoffs
 

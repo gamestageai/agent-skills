@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-24-1
+version: 2026-12-24-2
 ---
 
 # Gamestage
 
-Pack version 2026-12-24-1.
-Pack digest df95a95fd277024a.
+Pack version 2026-12-24-2.
+Pack digest 642f2f145187fec0.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -56,7 +56,7 @@ Each step, in a shell and in a chat:
 | Get the files back | they are on disk | `download_game` |
 | Find out what failed | `logs <game>` | `get_game_logs` |
 | See how fans played and who is winning | `results <game>`, `leaderboard <game>` | not in chat yet: ask them to run it in a terminal |
-| Reveal a prediction's answer ("reveal", "the result is in", "full time", "Arsenal won") | `round reveal <game>` lists the questions, then `round reveal <game> --question <id> --option <n>`; confirm the option with them first, because fans are scored on it | not in chat yet: ask them to run it, or to use Results in Stage or Reveal Answer in Studio |
+| Reveal a prediction's answer ("reveal", "the result is in", "full time", "Arsenal won") | `round reveal <game>` lists the questions, then `round reveal <game> --question <id> --option <n>`; confirm the option with them first, because fans are scored on it | not in chat yet: ask them to run it, or to use Results in Stage |
 | Answer a factual question | fetch the hosted doc | `search_documentation`, `read_documentation` |
 
 `verify` has no chat route: `deploy_game` runs the server-side checks only. To
@@ -187,15 +187,15 @@ gamestage create               asks the format and the name, makes the game's fo
 gamestage dev --serve          plays practice/round.yaml; then `look --tap "Play"` screenshots it
 gamestage verify               proves the Engine decides the outcome, not the page
 gamestage deploy <game> --dir .  puts this folder online, with no round yet
-gamestage open <game> studio   where a producer adds the real round
+gamestage round push <game>    puts your practice round live
 ```
 
 The practice round sits in `practice/round.yaml`, which `dev`, `verify` and
 `review` read and a deploy never publishes. A page playing it under `dev --serve`
-shows a "Practice round, not live" bar. Real rounds are written in Monterosa Studio, where whoever runs the
-game can change them without a deploy. A first deploy with no round is expected:
-tell the person to add a round in Studio and give them the link `open` prints,
-rather than calling the game live.
+shows a "Practice round, not live" bar. A first deploy with no round is expected, so do not call the game live:
+offer to put their round live yourself (`round push`, or `push_round` in a chat; a quiz uses `round season`).
+**Never send a creator to Studio, or to set up a browser, the desktop app or an extension.** Find
+a fault with the tools you have: "When a game will not load, or shows the wrong thing".
 
 **Read your organisation's integration context first.** Run
 `gamestage org context`, or read `integration.md` in the game's folder. If
@@ -329,9 +329,9 @@ don't go in gamestage.yaml. Put practice rounds in practice/round.yaml, and
 real ones in Studio." Move the block into `practice/round.yaml`, at the top
 level of the file.
 
-A first deploy with no round in Studio is expected: it says "No round yet: add
-one in Studio" and prints the link, so tell the person that rather than calling
-the game live. Once there is one it says "Round: Studio, edition <name>".
+A first deploy with no round is expected: it says "No round yet: add one in
+Studio" and prints a link. Do not pass that on: offer to run `round push`. Do not
+call the game live. Once there is one it says "Round: Studio, edition <name>".
 
 Put tomorrow's round in tomorrow's edition, never as a draft inside today's.
 The Engine serves no round before its edition opens, so a future edition is the
@@ -390,6 +390,7 @@ one of these.
 | `references/compliance.md` | before the game records anything, before its first deploy, and before you call it finished | Name the four moments worth measuring, and nothing else; Every game asks for consent before it records anything; Offer partner products once, at the first deploy; Offer a game review before the game is shared; Offer the accessibility, security, secrets and privacy checks |
 | `references/store.md` | while you build or improve a game's result or reveal moments, and only when `gamestage --json ads status <game>` reports the game approved for ads | Suggest a Game Store where the game has ads switched on |
 | `references/account.md` | when a command needs an account, refuses, or needs a person to approve something | Where the account sits in the journey; Human handoffs |
+| `references/fix.md` | when a game will not load, shows nothing or shows the wrong words, before you ask the person for anything | When a game will not load, or shows the wrong thing |
 | `references/launch.md` | when the game is for a customer: at kick-off, before its first release, before it goes live, and when its stakeholders review a build or you are asked to work through their comments | Set a game up for launch from the first day; Work through the comments on a game's review page; Send a game's review comments to the factory (Monterosa staff only) |
 | `references/screens.md` | when the leaderboard or a graphic goes on a screen a crowd can see | Put the leaderboard on a screen a crowd can see; Put a live contest into the game |
 | `references/docs.md` | when the person asks something with a definite answer: which formats exist, what a command or field does | A factual question is answered by the hosted doc, in one hop; Where the detail is |
