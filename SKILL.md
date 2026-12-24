@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-21-1
+version: 2026-12-24-1
 ---
 
 # Gamestage
 
-Pack version 2026-12-21-1.
-Pack digest b75e1fa565299c89.
+Pack version 2026-12-24-1.
+Pack digest df95a95fd277024a.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -264,7 +264,7 @@ gamestage open <game> studio   where a producer adds the real round
 ```
 
 The practice round sits in `practice/round.yaml`, which `dev`, `verify` and
-`review` read and a deploy never uploads. A page playing it under `dev --serve`
+`review` read and a deploy never publishes. A page playing it under `dev --serve`
 shows a "Practice round, not live" bar. Real rounds are written in Monterosa Studio, where whoever runs the
 game can change them without a deploy. A first deploy with no round is expected:
 tell the person to add a round in Studio and give them the link `open` prints,
@@ -1563,7 +1563,7 @@ whoever runs the game changes them without a deploy, and the Engine reads them
 from there. On this machine the one round is `practice/round.yaml`, beside
 `gamestage.yaml`: `create` writes a starter one, `dev`, `verify` and `review`
 play it on the deployed Engine as test plays that reach no leaderboard, and
-`deploy` never uploads the `practice/` folder. Those three need a network
+`deploy` never publishes the `practice/` folder. Those three need a network
 connection. If they say they cannot reach the Engine, that is an outage or no
 network, not a fault in the game: tell the human, and never build a local
 Engine or edit the manifest to get past it. With no practice
