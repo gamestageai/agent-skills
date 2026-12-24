@@ -40,23 +40,26 @@ export function firstVisit() {
   const card = [...document.querySelectorAll('.gs-consent__card, .gs-consent')].find(shown)
   // A dialog over the whole game has to be answered first, so nothing behind it is lost.
   if (!card || [...document.querySelectorAll('dialog:modal, [aria-modal="true"]')].some(shown)) return []
-  const isAnswer = '[role="radio"], input[type="radio"], button[aria-pressed]'
+  // Any button may be an answer, except a game's main action and Gamestage's own.
+  const isAnswer = '[role="radio"], input[type="radio"], button:not([data-gs-main])'
   const answers = [...document.querySelectorAll(isAnswer)]
     .map((el) => (el.matches('input') ? el.closest('label') ?? el : el))
-    .filter((el) => shown(el) && !card.contains(el) && !el.disabled && getComputedStyle(el).pointerEvents !== 'none')
+    .filter((el) => shown(el) && !card.contains(el) && !el.closest('.gs-consent-footer, .gs-boot') && !el.disabled && el.getAttribute('aria-disabled') !== 'true' && getComputedStyle(el).pointerEvents !== 'none')
   const questions = new Map()
   for (const el of answers) {
     let box = el.parentElement
     while (box && answers.filter((a) => box.contains(a)).length < 2) box = box.parentElement
     if (box) questions.set(box, [...(questions.get(box) ?? []), el])
   }
+  // A button on its own, such as How to play, is no question.
+  for (const [box, els] of questions) if (els.length < 2) questions.delete(box)
   const at = (el, part) => {
     const r = el.getBoundingClientRect()
     return document.elementFromPoint(r.left + r.width / 2, r.top + r.height * part)
   }
   const words = (el) => (el?.getAttribute('aria-label') || el?.innerText || el?.className || 'the page').toString().trim().replace(/\s+/g, ' ').slice(0, 40)
   const list = (els) => els.slice(0, 4).map((el) => `"${words(el)}"`).join(', ')
-  const greyed = [...document.querySelectorAll('button:disabled, button[aria-disabled="true"]')].find((b) => shown(b) && !b.matches(isAnswer) && b.contains(at(b, 0.5)))
+  const greyed = [...document.querySelectorAll('button:disabled, button[aria-disabled="true"]')].find((b) => shown(b) && !answers.includes(b) && b.contains(at(b, 0.5)))
   const out = greyed && [...questions.values()].find((els) => !els.some((el) => [0.1, 0.5, 0.9].some((part) => el.contains(at(el, part)))))
   const found = out ? [{ check: 'blocked-answer', what: `with the consent card open, none of the answers ${list(out)} is on screen and "${words(greyed)}" is greyed out, so a new player is stuck` }] : []
   const before = [...document.querySelectorAll('*')].map((el) => [el, el.scrollTop])

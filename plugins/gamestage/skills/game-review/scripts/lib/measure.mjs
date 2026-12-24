@@ -152,7 +152,8 @@ export function measure({ step, finished, logoHint, strictScroll }) {
   // 7. The same sentence on screen twice.
   // Copies that each sit in a different question are content: two matches on the same court. A copy's
   // question is the smallest box round it that holds two or more answers.
-  const answers = [...document.querySelectorAll('[role="radio"], input[type="radio"], button[aria-pressed]')]
+  // Any button may be an answer, except a game's main action and Gamestage's own.
+  const answers = [...document.querySelectorAll('[role="radio"], input[type="radio"], button:not([data-gs-main])')].filter((b) => !b.closest('.gs-consent, .gs-consent-footer, .gs-boot'))
   const questionOf = (el) => {
     let box = el.parentElement
     while (box && answers.filter((a) => box.contains(a)).length < 2) box = box.parentElement
@@ -199,6 +200,17 @@ export function measure({ step, finished, logoHint, strictScroll }) {
   }
   // 9. Sideways scroll.
   if (root.scrollWidth > vw + 1) found.push({ check: 'sideways', what: `the page is ${root.scrollWidth}px wide in a ${vw}px frame` })
+  // The page sets no font, so Gamestage's privacy bar and links show the browser's own.
+  if (/^"?times/i.test(getComputedStyle(document.body).fontFamily)) found.push({ check: 'no-font', what: 'the body sets no font, so the privacy bar and links show in the browser\'s own' })
+  // The game's button styles reach Gamestage's privacy link and make a box of it.
+  const link = document.querySelector('.gs-links__toggle')
+  if (link && shown(link) && !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(link).backgroundColor)) found.push({ check: 'styled-link', what: 'the game\'s button styles reach Gamestage\'s "Privacy and help" link' })
+  // A phone's column in the middle of a computer's screen.
+  if (vw >= 1000) {
+    const drawn = [...document.querySelectorAll('h1, h2, h3, p, img, button')].filter((el) => shown(el) && inScope(el) && !el.closest('.gs-consent, .gs-consent-footer, .gs-boot')).map((el) => el.getBoundingClientRect())
+    const across = drawn.length ? Math.max(...drawn.map((r) => r.right)) - Math.min(...drawn.map((r) => r.left)) : vw
+    if (across < vw * 0.5) found.push({ check: 'phone-column', what: `the game is ${Math.round(across)}px across in the middle of a ${vw}px screen` })
+  }
   // 10. The first screen shows a logo; the finish shows a picture.
   const imgs = [...document.querySelectorAll('img, svg image, [style*="background-image"]')].filter(shown)
   // One reader for both logo checks, so a logo drawn as a background image is found and measured alike.
