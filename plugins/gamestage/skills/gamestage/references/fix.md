@@ -1,6 +1,6 @@
 # Finding what is wrong with a game
 
-Part of the Gamestage skill, pack version 2026-12-24-2. Read it when a game will not load, shows nothing or shows the wrong words, before you ask the person for anything.
+Part of the Gamestage skill, pack version 2026-12-26-1. Read it when a game will not load, shows nothing or shows the wrong words, before you ask the person for anything.
 
 ## When a game will not load, or shows the wrong thing
 

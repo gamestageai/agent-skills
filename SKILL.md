@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-24-2
+version: 2026-12-26-1
 ---
 
 # Gamestage
 
-Pack version 2026-12-24-2.
-Pack digest 642f2f145187fec0.
+Pack version 2026-12-26-1.
+Pack digest b9cf737cc77dfa90.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -2225,6 +2225,16 @@ Say this to the creator before they announce a prize, not after.
 against a real Engine and reports advice against these rules, each with a fix.
 It never fails a deploy: read its advice, fix what you agree with, and tell the
 human what you left and why.
+
+**Ask the creator: "Will fans give any details, such as an email to enter a
+draw?"** No answer means no form. If they will, ask four things: which details,
+who may enter, whether one entry each or many, and whose privacy notice it
+links to. Then describe the form in `gamestage.forms.json`, have the page read
+it under the same name, deploy, and run `gamestage forms <game>`, which makes
+the form and selects it in Studio (0.123.0 or later). Never write the privacy
+notice or the consent words yourself: they are the customer's. Forms need the
+Publisher or Enterprise plan, so say that before you build one on Starter. The
+fields, with an example, are at https://www.gamestage.ai/docs/forms.
 
 ## Name the four moments worth measuring, and nothing else
 

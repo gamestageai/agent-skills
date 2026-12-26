@@ -1,6 +1,6 @@
 # Choosing and designing the game
 
-Part of the Gamestage skill, pack version 2026-12-24-2. Read it before you suggest a format, build a new game, or add rounds and reasons to come back.
+Part of the Gamestage skill, pack version 2026-12-26-1. Read it before you suggest a format, build a new game, or add rounds and reasons to come back.
 
 ## Ask what the game is before you build one
 
@@ -291,3 +291,13 @@ Say this to the creator before they announce a prize, not after.
 against a real Engine and reports advice against these rules, each with a fix.
 It never fails a deploy: read its advice, fix what you agree with, and tell the
 human what you left and why.
+
+**Ask the creator: "Will fans give any details, such as an email to enter a
+draw?"** No answer means no form. If they will, ask four things: which details,
+who may enter, whether one entry each or many, and whose privacy notice it
+links to. Then describe the form in `gamestage.forms.json`, have the page read
+it under the same name, deploy, and run `gamestage forms <game>`, which makes
+the form and selects it in Studio (0.123.0 or later). Never write the privacy
+notice or the consent words yourself: they are the customer's. Forms need the
+Publisher or Enterprise plan, so say that before you build one on Starter. The
+fields, with an example, are at https://www.gamestage.ai/docs/forms.
