@@ -2,7 +2,13 @@
 // at the game once before the consent card is answered.
 
 const PLAY = '.gs-boot__play'
-const REJECT = { name: 'Reject all' }
+
+/**
+ * The privacy notice's reject button. Found by Gamestage's own class, because a
+ * producer writes its words: they changed from "Reject all" to "Reject", and this
+ * check skipped every game's first visit without saying so.
+ */
+export const rejectButton = (frame) => frame.locator('.gs-consent__reject').or(frame.locator('.gs-consent').getByRole('button', { name: /^reject/i })).first()
 
 /**
  * Presses Play on a Gamestage start screen, then refuses the consent card, as a
@@ -12,7 +18,7 @@ const REJECT = { name: 'Reject all' }
  */
 export async function pastStart(frame, { waitMs = 3000, firstVisit = null } = {}) {
   const play = frame.locator(PLAY)
-  const reject = frame.getByRole('button', REJECT)
+  const reject = rejectButton(frame)
   const ready = await play.waitFor({ state: 'visible', timeout: waitMs }).then(() => true, () => false)
   const consent = async (timeout) => {
     if (!firstVisit || !(await reject.waitFor({ state: 'visible', timeout }).then(() => true, () => false))) return

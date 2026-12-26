@@ -17,6 +17,14 @@ export function measure({ step, finished, logoHint, strictScroll }) {
     for (let e = el; e; e = e.parentElement) if (Number(getComputedStyle(e).opacity) === 0) return false
     return true
   }
+  // Words kept for a screen reader: inside a box cut to nothing, so nobody sees them and nothing can hide them.
+  const spokenOnly = (el) => {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const cs = getComputedStyle(e)
+      if (/^inset\((?:50|100)%/.test(cs.clipPath) || (cs.overflowX !== 'visible' && (e.offsetWidth <= 2 || e.offsetHeight <= 2) && cs.position === 'absolute')) return true
+    }
+    return false
+  }
   const name = (el) => (el.getAttribute('aria-label') || el.textContent || el.getAttribute('data-key') || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40)
   // A full-screen dialog (How to play on a first visit) is the screen: measure
   // only inside it, or everything under it reads as covered.
@@ -120,8 +128,20 @@ export function measure({ step, finished, logoHint, strictScroll }) {
     const r = el.getBoundingClientRect()
     if ((r.bottom > vh + 1 && !reachable(el)) || r.right > vw + 1 || r.left < -1) found.push({ check: 'off-screen', what: `"${name(el)}" ends at ${Math.round(r.right)}x${Math.round(r.bottom)} in a ${vw}x${vh} frame` })
   }
+  // How near words may come to the side of the box they sit in.
+  const EDGE_PX = 5
+  // The nearest box round some words that a player can see: a fill of its own, or an outline on both sides.
+  const boxRound = (el) => {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const cs = getComputedStyle(e)
+      if (cs.display === 'inline') continue
+      const sides = ['Left', 'Right'].every((side) => parseFloat(cs[`border${side}Width`]) > 0 && cs[`border${side}Style`] !== 'none' && !/rgba\([^)]*, 0\)|transparent/.test(cs[`border${side}Color`]))
+      if (sides || !/rgba\([^)]*, 0\)|transparent/.test(cs.backgroundColor)) return e
+    }
+    return null
+  }
   // Text with a node of its own.
-  const texts = [...document.querySelectorAll('body *')].filter((el) => shown(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+  const texts = [...document.querySelectorAll('body *')].filter((el) => shown(el) && !spokenOnly(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
   for (const el of texts) {
     const cs = getComputedStyle(el)
     const t = el.textContent.trim().replace(/\s+/g, ' ')
@@ -143,11 +163,75 @@ export function measure({ step, finished, logoHint, strictScroll }) {
         if (top && top !== el && !el.contains(top) && !top.contains(el) && !scrollsClear(el, top)) found.push({ check: 'hidden-text', what: `"${t.slice(0, 40)}" is hidden under "${name(top.closest('button, [role="button"], a[href]') ?? top)}"` })
       }
     }
+    // 4c. Two words that read as one: the space between them, letter spacing and kerning
+    //     taken off, is under 0.15 of the type size. A usual one is 0.18 or more. A space
+    //     where a line wraps has no width, so both words must be on one line.
+    if (inScope(el)) {
+      const range = document.createRange()
+      const box = (n, at) => {
+        range.setStart(n, at)
+        range.setEnd(n, at + 1)
+        return range.getBoundingClientRect()
+      }
+      // Each space with the whole word on either side, so "one two three" gives both.
+      const spaces = [...el.childNodes].filter((n) => n.nodeType === 3).flatMap((n) => [...n.textContent.matchAll(/(?<=(\S+)) (?=(\S+))/g)].map((m) => [n, m]))
+      const tight = spaces.find(([n, m]) => box(n, m.index).width < px * 0.15 && Math.abs(box(n, m.index - 1).top - box(n, m.index + 1).top) < 2)
+      if (tight) found.push({ check: 'tight-words', what: `"${tight[1][1]} ${tight[1][2]}" reads as one word: the space is too narrow for ${px}px type` })
+    }
+    // 4d. Words against the edge of the filled or outlined box they sit in. A small badge is all edge, so only a wide box counts.
+    if (inScope(el) && !el.closest('.gs-consent, .gs-consent-footer, .gs-boot')) {
+      const box = el.closest('button, a') ? null : boxRound(el)
+      const range = document.createRange()
+      // Its own words, without the badge or mark beside them.
+      const lines = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).flatMap((n) => { range.selectNodeContents(n); return [...range.getClientRects()] }).filter((r) => r.width > 1)
+      if (box && lines.length) {
+        const b = box.getBoundingClientRect()
+        const gap = Math.min(Math.min(...lines.map((r) => r.left)) - b.left, b.right - Math.max(...lines.map((r) => r.right)))
+        if (b.width > 120 && gap > -1 && gap < EDGE_PX) found.push({ check: 'edge-text', what: `"${t.slice(0, 40)}" sits ${Math.max(0, Math.round(gap))}px from the edge of its box: give the words at least 8px` })
+      }
+    }
     // 5. Text below 12px.
     if (px < 12) found.push({ check: 'small-text', what: `"${t.slice(0, 40)}" at ${px}px` })
     // 6. An eyebrow: small capitals, spaced out.
     const caps = cs.textTransform === 'uppercase' || (t.length > 3 && t === t.toUpperCase() && /[A-Z]{3}/.test(t))
     if (caps && px <= 14 && parseFloat(cs.letterSpacing) > 0.5 && !el.closest('[data-key], button')) found.push({ check: 'eyebrow', what: `"${t.slice(0, 40)}" is a small spaced capital label` })
+  }
+  // 6b. Two pieces of text on one line with no space between them, so they read as one: "Today's scoreDay 1".
+  //     One of them holds a space, so a name styled in two halves is not one.
+  {
+    const range = document.createRange()
+    const pieces = texts.filter(inScope).flatMap((el) => [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim())).sort((m, n) => (m.compareDocumentPosition(n) & 4 ? -1 : 1))
+    // From its first letter to its last: a space a player can see at either end is then part of the gap.
+    const box = (n) => {
+      const text = n.textContent
+      range.setStart(n, text.length - text.trimStart().length)
+      range.setEnd(n, text.trimEnd().length)
+      return range.getBoundingClientRect()
+    }
+    for (let i = 0; i + 1 < pieces.length; i++) {
+      const [a, b] = [pieces[i], pieces[i + 1]]
+      const [said, next] = [a.textContent.trim(), b.textContent.trim()]
+      if (a.parentElement === b.parentElement || !/\p{L}{2}$/u.test(said) || !/^[\p{Lu}\d]/u.test(next) || !/\s/.test(said + next)) continue
+      const [p, q] = [box(a), box(b)]
+      const px = Math.min(...[a, b].map((n) => parseFloat(getComputedStyle(n.parentElement).fontSize)))
+      const oneLine = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > px * 0.5
+      if (oneLine && Math.abs(q.left - p.right) < px * 0.15) found.push({ check: 'run-together', what: `"${said.slice(-30)}" and "${next.slice(0, 30)}" have no space between them` })
+    }
+  }
+  // 6c. A box round something nobody can press. A game moves the focus to a heading so a screen reader says it, and
+  //     the browser draws its own ring there. showRing(), below, has asked for the ring a phone would draw.
+  {
+    const el = document.activeElement
+    if (el && el !== document.body && el.getAttribute('tabindex') === '-1' && !el.matches('button, a[href], input, select, textarea, [role="button"], [role="dialog"], dialog') && shown(el) && inScope(el)) {
+      const cs = getComputedStyle(el)
+      if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) found.push({ check: 'focus-box', what: `"${name(el)}" has a focus ring round it, and nobody can press it: keep the focus there for screen readers and set outline: none on it` })
+    }
+  }
+  // 6d. A library cell that draws its own tick or cross, with the game's own drawn over it.
+  for (const cell of document.querySelectorAll('.gs-segments__segment')) {
+    if (!shown(cell) || !inScope(cell) || ![...cell.querySelectorAll('.gs-glyph')].some(shown) || !/[✓✔✕✖✗✘×]/.test(cell.textContent)) continue
+    found.push({ check: 'two-marks', what: `a step shows two marks: the component draws its own tick or cross, and the game puts "${cell.textContent.trim().slice(0, 10)}" over it. Pass the state and leave the mark out` })
+    break
   }
   // 7. The same sentence on screen twice.
   // Copies that each sit in a different question are content: two matches on the same court. A copy's
@@ -200,8 +284,8 @@ export function measure({ step, finished, logoHint, strictScroll }) {
   }
   // 9. Sideways scroll.
   if (root.scrollWidth > vw + 1) found.push({ check: 'sideways', what: `the page is ${root.scrollWidth}px wide in a ${vw}px frame` })
-  // The page sets no font, so Gamestage's privacy bar and links show the browser's own.
-  if (/^"?times/i.test(getComputedStyle(document.body).fontFamily)) found.push({ check: 'no-font', what: 'the body sets no font, so the privacy bar and links show in the browser\'s own' })
+  // The page sets no font, so Gamestage's privacy bar and links show the browser's own. Only where there are any.
+  if (document.querySelector('.gs-consent, .gs-consent-footer') && /^"?times/i.test(getComputedStyle(document.body).fontFamily)) found.push({ check: 'no-font', what: 'the body sets no font, so the privacy bar and links show in the browser\'s own' })
   // The game's button styles reach Gamestage's privacy link and make a box of it.
   const link = document.querySelector('.gs-links__toggle')
   if (link && shown(link) && !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(link).backgroundColor)) found.push({ check: 'styled-link', what: 'the game\'s button styles reach Gamestage\'s "Privacy and help" link' })
@@ -237,6 +321,12 @@ export function measure({ step, finished, logoHint, strictScroll }) {
     if (vh - lowest > vh * 0.3) found.push({ check: 'empty', what: `the bottom ${Math.round(((vh - lowest) / vh) * 100)}% of the finish is empty` })
   }
   return found
+}
+
+// This browser draws no ring on a heading the game moved the focus to after a tap, and an iPhone does. After any key
+// it draws one too, so press Shift, which types nothing. Only with the focus on such a heading, so a game never sees it otherwise.
+export async function showRing(page, frame) {
+  if (await frame.evaluate(() => document.activeElement?.getAttribute('tabindex') === '-1')) await page.keyboard.press('Shift')
 }
 
 // The game's controls that the host page draws over. The game is on another

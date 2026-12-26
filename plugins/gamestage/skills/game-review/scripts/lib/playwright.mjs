@@ -7,7 +7,8 @@ import { isInside } from './paths.mjs'
 
 const require = createRequire(import.meta.url)
 
-function globalPackages() {
+/** The folder of globally installed packages. */
+export function globalPackages() {
   // Run beside Node, not in the working folder, whose .npmrc could point anywhere.
   // On Windows npm is a .cmd file, which Node runs only through a shell.
   return execFileSync('npm', ['root', '-g'], { cwd: dirname(process.execPath), encoding: 'utf8', shell: process.platform === 'win32', stdio: ['ignore', 'pipe', 'ignore'] }).trim()

@@ -46,7 +46,7 @@ export const withoutRepeats = (notChecked) => [...new Map(notChecked.map((item) 
 const firstFew = (list, n) => `${list.slice(0, n).join(', ')}${list.length > n ? ', ...' : ''}`
 
 /** The list as a person reads it. */
-export function toMarkdown({ url, report, findings, unsure, notChecked, leftOut }) {
+export function toMarkdown({ url, report, findings, unsure, notChecked, leftOut, byEye = [] }) {
   const checked = report.some((r) => !r.doubt)
   const nothing = unsure.length ? 'Nothing certain.' : !checked ? 'Nothing was checked.' : notChecked.length ? 'Nothing found in what was checked.' : 'Nothing found.'
   const lines = ['# Quick check', '', url, '', findings.length ? `${findings.length} finding${findings.length > 1 ? 's' : ''}.` : nothing, '']
@@ -57,13 +57,16 @@ export function toMarkdown({ url, report, findings, unsure, notChecked, leftOut 
     lines.push('## Unsure', '', 'Seen only on screens this check may have affected. Look at each one in the game itself.', '')
     list(unsure)
   }
-  if (notChecked.length) {
+  const grouped = (heading, all) => {
+    if (!all.length) return
     if (lines.at(-1)) lines.push('')
-    lines.push('## Not checked', '')
+    lines.push(heading, '')
     const byReason = new Map()
-    for (const { what, why } of notChecked) byReason.set(why, [...(byReason.get(why) ?? []), what])
+    for (const { what, why } of all) byReason.set(why, [...(byReason.get(why) ?? []), what])
     for (const [why, items] of byReason) lines.push(`- ${firstFew(items, 6)}: ${why}`)
   }
+  grouped('## Not checked', notChecked)
+  grouped('## Look at by eye', byEye)
   if (leftOut.length) {
     if (lines.at(-1)) lines.push('')
     lines.push(`Left out: ${leftOut.join(', ')}. Its part-way screens were not measured. Look at them in a capture.`)

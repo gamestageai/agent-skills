@@ -36,7 +36,8 @@ button or field on screen cannot be told from a game, so after 10 seconds it is 
 screen. If the `first` picture shows the splash, drop that screen's findings and look at it by hand.
 
 It needs Node and Playwright with Chromium. If a script says Playwright is missing, ask the person,
-then run `npm install -g playwright && npx playwright install chromium`.
+then run `npm install -g playwright axe-core && npx playwright install chromium`. Without axe-core the
+check still runs and lists accessibility as not checked.
 
 If someone asks only for a quick check, run it, confirm each finding in its picture, and stop there.
 

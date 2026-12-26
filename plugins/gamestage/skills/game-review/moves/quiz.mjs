@@ -32,6 +32,13 @@ const answers = (frame) => frame.locator(ANSWER).filter({ visible: true })
 const nickname = (frame) => frame.getByRole('textbox').filter({ visible: true }).first()
 const start = (frame) => frame.getByRole('button', { name: /start|play|continue/i }).filter({ visible: true }).first()
 
+/** Said when the loading screen is still over the game, because the page under it can look finished to a script. */
+async function coveredBy(frame) {
+  const covers = await frame.evaluate(() => (document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.gs-boot') ? document.querySelectorAll('.gs-boot').length : 0)).catch(() => 0)
+  if (!covers) return ''
+  return ` The loading screen (.gs-boot) still covers the game${covers > 1 ? `, and the page has ${covers} of them: Gamestage lifts one, so the one in index.html must be as gamestage create wrote it` : ': call window.gamestageReady() once the first question can be played'}.`
+}
+
 /**
  * From the first screen to a question, through a nickname if the quiz asks for one.
  * A press can take seconds to be answered, so it looks again after each one. A quiz
@@ -40,7 +47,7 @@ const start = (frame) => frame.getByRole('button', { name: /start|play|continue/
 async function toQuestion(frame) {
   const giveUpAt = Date.now() + 30_000
   while (!(await answers(frame).count())) {
-    if (Date.now() > giveUpAt) throw new Error('No question came within 30 seconds of starting.')
+    if (Date.now() > giveUpAt) throw new Error(`No question came within 30 seconds of starting.${await coveredBy(frame)}`)
     const name = nickname(frame)
     if (await name.isVisible()) await name.fill(`Test ${Date.now() % 10000}`, { timeout: 2000 }).catch(() => {})
     await start(frame).click({ timeout: 2000 }).catch(() => {})
@@ -129,7 +136,7 @@ async function onward(frame) {
 }
 
 /** Answers every question with `pick`, then reaches the result and checks it shows the score. */
-async function answerAll(frame, list, pick) {
+async function answerAll(frame, list, pick, look = async () => {}) {
   await toQuestion(frame)
   const done = new Set()
   // Every number the question pages show, so the result is never confirmed by one of them.
@@ -144,6 +151,7 @@ async function answerAll(frame, list, pick) {
       await frame.waitForTimeout(500)
     }
     for (const n of (await frame.evaluate(() => document.body.innerText)).match(/\d+/g) ?? []) seen.add(n)
+    if (done.size < 2) await look(`question ${done.size + 1}`)
     const i = list.indexOf(q)
     const option = pick(q, i)
     const chosen = await choiceFor(frame, q, option)
@@ -151,6 +159,8 @@ async function answerAll(frame, list, pick) {
     await chosen.click({ timeout: 10000 })
     await settle(frame, 900)
     done.add(i)
+    // The first two answers and the question between them: enough to see a screen jump.
+    if (done.size <= 2) await look(`answer ${done.size}`)
     // A quiz may move on by itself; otherwise press Next, or the way to the score.
     if (!(await shownQuestion(frame, list, done)) && (await answers(frame).count())) await next(frame).catch(() => {})
   }
@@ -185,11 +195,11 @@ export function resultShows(text, { right, points, total, seen = new Set() }) {
 export const withAnswer = [
   {
     name: 'win',
-    steps: [{ name: 'finish', label: 'Every answer right: the result', settleMs: 1800, run: async ({ frame, answer }) => answerAll(frame, questionsOf({ answer }), (q) => rightOption(q)) }],
+    steps: [{ name: 'finish', label: 'Every answer right: the result', settleMs: 1800, run: async ({ frame, answer, look }) => answerAll(frame, questionsOf({ answer }), (q) => rightOption(q), look) }],
   },
   {
     name: 'loss',
-    steps: [{ name: 'finish', label: 'The first answer wrong: the result', settleMs: 1800, run: async ({ frame, answer }) => answerAll(frame, questionsOf({ answer }), (q, i) => (i ? rightOption(q) : wrongOption(q))) }],
+    steps: [{ name: 'finish', label: 'The first answer wrong: the result', settleMs: 1800, run: async ({ frame, answer, look }) => answerAll(frame, questionsOf({ answer }), (q, i) => (i ? rightOption(q) : wrongOption(q)), look) }],
   },
 ]
 

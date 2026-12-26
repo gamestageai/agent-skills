@@ -8,7 +8,8 @@
 // It opens the game at three phone sizes and a short desktop window, plays it with
 // the chosen moves, and measures every screen: controls on top of each other or
 // under the host's chrome, text cut off, hidden or below 12px, a sideways scroll, a
-// finish with nothing to press. No model is called. Without --moves, a Gamestage
+// part that jumps from one screen to the next, WCAG 2.2 A and AA faults, a finish
+// with nothing to press. No model is called. Without --moves, a Gamestage
 // start screen is passed with Play, and the game is looked at once with the consent
 // card still open, then measured after the card is refused.
 //
@@ -26,23 +27,27 @@
 //
 // Playwright comes from the global install. To use another copy, set PLAYWRIGHT to
 // the path of a Playwright package. GAME_REVIEW_CHROME names the browser to start,
-// and GAME_REVIEW_PROXY a proxy for everything it loads (lib/playwright.mjs).
+// and GAME_REVIEW_PROXY a proxy for everything it loads (lib/playwright.mjs). The
+// accessibility rules need axe-core, from the global install or the folder AXE names;
+// without it they are listed as not checked.
 
 import { spawn } from 'node:child_process'
 import { openSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { axeSource, checkAccessibility } from './lib/accessibility.mjs'
+import { fixtures, moved, runningClock } from './lib/between.mjs'
 import { checkLoaded, closeBrowser, gameFrame, openContext, openPage } from './lib/browser.mjs'
 import { isStarted, runCommand } from './lib/command.mjs'
 import { sortFindings, toMarkdown, withoutRepeats } from './lib/findings.mjs'
-import { hostCover, measure } from './lib/measure.mjs'
+import { hostCover, measure, showRing } from './lib/measure.mjs'
 import { MOVES_FOLDER, loadMoves } from './lib/moves.mjs'
 import { SHARED_USAGE, parseOptions, parseSizes } from './lib/options.mjs'
 import { newOutputFolder } from './lib/output.mjs'
 import { plainText } from './lib/plain-text.mjs'
 import { launchBrowser } from './lib/playwright.mjs'
 import { waitForFirstScreen } from './lib/settle.mjs'
-import { firstVisit, pastStart } from './lib/start.mjs'
+import { firstVisit, pastStart, rejectButton } from './lib/start.mjs'
 import { openTarget } from './lib/target.mjs'
 
 const DEFAULT_WIDTHS = '360x640,375x667,430x932,1280x700'
@@ -65,7 +70,7 @@ function scenariosToRun(scenarios) {
 }
 
 // Opens the game afresh, measures the first screen, then measures after each step.
-async function checkScenario({ browser, target, size, scenario, options, out }) {
+async function checkScenario({ browser, target, size, scenario, options, out, axe, byEye }) {
   const { width, height } = size
   const name = `${width}x${height}`
   const report = []
@@ -76,10 +81,21 @@ async function checkScenario({ browser, target, size, scenario, options, out }) 
   try {
     const page = await game.context.newPage()
     let frame
+    let stood = null // where the fixtures were on the screen before
     const look = async (step) => {
       frame = await gameFrame(page, target.hosted)
+      await showRing(page, frame)
       const findings = await frame.evaluate(measure, { step, finished: step === 'finish', logoHint: options.logo, strictScroll: Boolean(options['strict-scroll']) })
       if (target.hosted) findings.push(...(await hostCover(page, frame)))
+      if (axe) {
+        const { findings: broken, unsure } = await checkAccessibility(frame, axe)
+        findings.push(...broken)
+        for (const why of unsure) byEye.push({ what: `${name} ${scenario.name}/${step}`, why })
+      }
+      // Only within a play: a result is a new screen, and so is what comes after it.
+      const stands = step === 'finish' || stood === 'over' ? 'over' : await frame.evaluate(fixtures)
+      if (stood !== 'over' && stands !== 'over') findings.push(...moved(stood, stands))
+      stood = stands
       const file = `${width}-${scenario.name}-${step}.png`
       await page.screenshot({ path: join(out, file) })
       const doubt = game.whyNotJudged()
@@ -96,13 +112,17 @@ async function checkScenario({ browser, target, size, scenario, options, out }) 
       if (scenario === FIRST_SCREEN) {
         await pastStart(frame, {
           firstVisit: async () => {
-            const findings = await frame.evaluate(firstVisit)
+            const findings = [...(await frame.evaluate(runningClock)), ...(await frame.evaluate(firstVisit))]
             const file = `${width}-first-visit.png`
             await page.screenshot({ path: join(out, file) })
             report.push({ size: name, scenario: scenario.name, step: 'first visit', file, findings })
           },
         })
         frame = await gameFrame(page, target.hosted)
+        // Never skipped in silence: the notice is there and nothing looked behind it.
+        if (!report.length && (await frame.locator('.gs-consent').filter({ visible: true }).count())) skip('first visit', 'The privacy notice is open and its reject button was not found.')
+      } else {
+        await rejectButton(frame).click({ timeout: 1000 }).catch(() => {})
       }
       const notReady = await waitForFirstScreen(page, frame)
       if (notReady) skip('first', notReady)
@@ -118,7 +138,7 @@ async function checkScenario({ browser, target, size, scenario, options, out }) 
         break
       }
       try {
-        await step.run({ frame, context: game.context, answer: options.answer, folder: options.folder })
+        await step.run({ frame, context: game.context, answer: options.answer, folder: options.folder, look })
         await page.waitForTimeout(step.settleMs ?? 600)
         await look(step.name)
       } catch (error) {
@@ -137,9 +157,15 @@ async function checkScenario({ browser, target, size, scenario, options, out }) 
 export async function quickCheck(options, movesFolders = [MOVES_FOLDER]) {
   const sizes = options.sizes ?? parseSizes(DEFAULT_WIDTHS)
   const all = options.moves ? await loadMoves(options.moves, movesFolders, options) : [FIRST_SCREEN]
-  const scenarios = scenariosToRun(all)
+  const played = scenariosToRun(all)
+  // A first visit is looked at whatever is played: the moves start after the privacy notice.
+  const scenarios = options.moves ? [FIRST_SCREEN, ...played] : played
   const report = []
   const notChecked = options.moves ? [] : [{ what: 'Play', why: 'No --moves was given, so nothing after the first screen was checked.' }]
+  // What axe-core could not decide, such as contrast over a picture. It was checked, so it is not "not checked".
+  const byEye = []
+  const axe = axeSource(options.folder)
+  if (!axe) notChecked.push({ what: 'Accessibility', why: 'axe-core is not installed. Run: npm install -g axe-core' })
   const target = await openTarget(options)
   let out
   try {
@@ -155,7 +181,7 @@ export async function quickCheck(options, movesFolders = [MOVES_FOLDER]) {
           return
         }
         try {
-          const result = await checkScenario({ browser, target, size, scenario, options, out })
+          const result = await checkScenario({ browser, target, size, scenario, options, out, axe, byEye })
           report.push(...result.report)
           notChecked.push(...result.notChecked)
           stopped = result.stopped ?? stopped
@@ -164,7 +190,6 @@ export async function quickCheck(options, movesFolders = [MOVES_FOLDER]) {
         }
       }
       for (const size of sizes) {
-        if (stopped === 'refused' && options.moves) await run(size, FIRST_SCREEN)
         for (const scenario of scenarios) await run(size, scenario)
       }
     } finally {
@@ -179,6 +204,7 @@ export async function quickCheck(options, movesFolders = [MOVES_FOLDER]) {
     report,
     ...sortFindings(report),
     notChecked: withoutRepeats(notChecked),
+    byEye: withoutRepeats(byEye),
     leftOut: all.filter((scenario) => !scenarios.includes(scenario)).map(({ name }) => name),
   })
   writeFileSync(join(out, 'quick-check.json'), JSON.stringify(result, null, 2))
