@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-27-1
+version: 2026-12-27-2
 ---
 
 # Gamestage
 
-Pack version 2026-12-27-1.
-Pack digest b4de3671f8860615.
+Pack version 2026-12-27-2.
+Pack digest dd24958e2c857b00.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -2479,7 +2479,7 @@ Keep a word that says "ad" in the badge and the words "affiliate links" in the
 disclosure whatever the producer changes.
 
 **How to build it.** Until there is a reference implementation to copy, follow
-the pattern the Stat Attack and Wages panels use: when the moment arrives, call
+the pattern the Matchday Quiz panel uses: when the moment arrives, call
 `/public/v1/ads/<game>?moment=<win|neutral>&subject=<type:name>` (add
 `&subject=` again for a second subject, at most five), render up to three
 products as links that open in a new tab with `rel="sponsored noopener noreferrer"`, show each product's `reason.text`

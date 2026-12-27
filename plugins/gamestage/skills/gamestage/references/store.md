@@ -1,6 +1,6 @@
 # Game Store
 
-Part of the Gamestage skill, pack version 2026-12-27-1. Read it while you build or improve a game's result or reveal moments, and only when `gamestage --json ads status <game>` reports the game approved for ads.
+Part of the Gamestage skill, pack version 2026-12-27-2. Read it while you build or improve a game's result or reveal moments, and only when `gamestage --json ads status <game>` reports the game approved for ads.
 
 ## Suggest a Game Store where the game has ads switched on
 
@@ -85,7 +85,7 @@ Keep a word that says "ad" in the badge and the words "affiliate links" in the
 disclosure whatever the producer changes.
 
 **How to build it.** Until there is a reference implementation to copy, follow
-the pattern the Stat Attack and Wages panels use: when the moment arrives, call
+the pattern the Matchday Quiz panel uses: when the moment arrives, call
 `/public/v1/ads/<game>?moment=<win|neutral>&subject=<type:name>` (add
 `&subject=` again for a second subject, at most five), render up to three
 products as links that open in a new tab with `rel="sponsored noopener noreferrer"`, show each product's `reason.text`
