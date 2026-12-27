@@ -8,7 +8,7 @@
 // It opens the game at three phone sizes and a short desktop window, plays it with
 // the chosen moves, and measures every screen: controls on top of each other or
 // under the host's chrome, text cut off, hidden or below 12px, a sideways scroll, a
-// part that jumps from one screen to the next, WCAG 2.2 A and AA faults, a finish
+// part that jumps from one screen to the next, a main button or answers that move, WCAG 2.2 A and AA faults, a finish
 // with nothing to press. No model is called. Without --moves, a Gamestage
 // start screen is passed with Play, and the game is looked at once with the consent
 // card still open, then measured after the card is refused.
@@ -36,7 +36,7 @@ import { openSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { axeSource, checkAccessibility } from './lib/accessibility.mjs'
-import { fixtures, moved, runningClock } from './lib/between.mjs'
+import { controls, fixtures, moved, runningClock, shifted } from './lib/between.mjs'
 import { checkLoaded, closeBrowser, gameFrame, openContext, openPage } from './lib/browser.mjs'
 import { isStarted, runCommand } from './lib/command.mjs'
 import { sortFindings, toMarkdown, withoutRepeats } from './lib/findings.mjs'
@@ -82,6 +82,15 @@ async function checkScenario({ browser, target, size, scenario, options, out, ax
     const page = await game.context.newPage()
     let frame
     let stood = null // where the fixtures were on the screen before
+    let held = null // the main button and the answers on the screen before
+    const seen = {}
+    const peeked = [] // found between two looks, said with the next one
+    const places = async (result = false) => {
+      const holds = await frame.evaluate(controls)
+      const found = shifted(held, holds, seen, { result })
+      held = holds
+      return found
+    }
     const look = async (step) => {
       frame = await gameFrame(page, target.hosted)
       await showRing(page, frame)
@@ -96,12 +105,15 @@ async function checkScenario({ browser, target, size, scenario, options, out, ax
       const stands = step === 'finish' || stood === 'over' ? 'over' : await frame.evaluate(fixtures)
       if (stood !== 'over' && stands !== 'over') findings.push(...moved(stood, stands))
       stood = stands
+      findings.push(...peeked.splice(0), ...(await places(step === 'finish')))
       const file = `${width}-${scenario.name}-${step}.png`
       await page.screenshot({ path: join(out, file) })
       const doubt = game.whyNotJudged()
       if (doubt) skip(step, doubt)
       report.push({ size: name, scenario: scenario.name, step, file, findings, doubt })
     }
+    // Only where things stand, for the screens a play does not stop to look at.
+    look.peek = async () => { peeked.push(...(await places())) }
     try {
       await openPage(page, target.entry)
       // A game that keeps a connection open never goes idle; measure it anyway.

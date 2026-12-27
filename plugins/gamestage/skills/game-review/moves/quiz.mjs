@@ -147,11 +147,15 @@ async function answerAll(frame, list, pick, look = async () => {}) {
     while (!(q = await shownQuestion(frame, list, done))) {
       if (Date.now() > giveUpAt) throw new Error(`None of the questions left to answer is on the page after ${done.size} answered.`)
       // A screen between questions ("Correct!", then Next) has no answers to pick.
-      if (!(await answers(frame).count())) await onward(frame)
+      if (!(await answers(frame).count())) {
+        await look.peek?.()
+        await onward(frame)
+      }
       await frame.waitForTimeout(500)
     }
     for (const n of (await frame.evaluate(() => document.body.innerText)).match(/\d+/g) ?? []) seen.add(n)
     if (done.size < 2) await look(`question ${done.size + 1}`)
+    else await look.peek?.()
     const i = list.indexOf(q)
     const option = pick(q, i)
     const chosen = await choiceFor(frame, q, option)
@@ -161,6 +165,7 @@ async function answerAll(frame, list, pick, look = async () => {}) {
     done.add(i)
     // The first two answers and the question between them: enough to see a screen jump.
     if (done.size <= 2) await look(`answer ${done.size}`)
+    else await look.peek?.()
     // A quiz may move on by itself; otherwise press Next, or the way to the score.
     if (!(await shownQuestion(frame, list, done)) && (await answers(frame).count())) await next(frame).catch(() => {})
   }
@@ -172,7 +177,10 @@ async function answerAll(frame, list, pick, look = async () => {}) {
     if (!asking && resultShows(await frame.evaluate(() => document.body.innerText), want)) return
     if (Date.now() > giveUpAt) throw new Error(`Every question was answered, and no result showed ${want.right} of ${want.total} right or ${want.points} points.`)
     // The last answer may also be followed by a screen of its own before the result.
-    if (!asking) await onward(frame)
+    if (!asking) {
+      await look.peek?.()
+      await onward(frame)
+    }
     await frame.waitForTimeout(500)
   }
 }
