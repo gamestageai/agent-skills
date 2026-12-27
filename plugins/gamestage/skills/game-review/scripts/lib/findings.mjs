@@ -1,5 +1,8 @@
 // Turns what each screen showed into one list a person can work through.
 
+/** Every state, by the name a report uses. */
+export const STATES = ['Loading', 'No round open', 'Round open with nothing in it', 'Already played today', 'Slow connection', 'Failed load', 'Reload in the middle of a play', 'Return visit']
+
 /** Groups the same finding at several steps into one: [{ check, what, where }]. */
 export function groupFindings(report) {
   const grouped = new Map()
@@ -43,13 +46,27 @@ export function sortFindings(report) {
 /** The same thing not checked at every size is said once. */
 export const withoutRepeats = (notChecked) => [...new Map(notChecked.map((item) => [`${item.what}|${item.why}`, item])).values()]
 
+/** The states as lines of a report: which were seen, which the game does not have, and which nobody saw. */
+function statesToMarkdown(states) {
+  return STATES.map((state) => {
+    const mine = states.filter((each) => each.state === state)
+    const pictures = mine.filter(({ seen }) => seen === 'picture')
+    const rest = mine.filter(({ seen }) => seen !== 'picture')
+    const why = [...new Set(rest.map((each) => `${each.seen === 'absent' ? 'the game has none' : `not seen at ${rest.filter((r) => r.why === each.why).map(({ size }) => size).join(', ')}`}. ${each.why}`))]
+    return `- **${state}**: ${[pictures.length ? pictures.map(({ file }) => file).join(', ') : null, ...why].filter(Boolean).join('; ') || 'not seen'}`
+  })
+}
+
+/** The screens outside play that nobody saw, in the "not checked" form. One the game does not have is not among them. */
+export const statesNotSeen = (states) => states.filter(({ seen }) => seen === 'not seen').map(({ state, size, why }) => ({ what: `${size} ${state}`, why }))
+
 const firstFew = (list, n) => `${list.slice(0, n).join(', ')}${list.length > n ? ', ...' : ''}`
 
 /** The list as a person reads it. */
-export function toMarkdown({ url, report, findings, unsure, notChecked, leftOut, byEye = [] }) {
+export function toMarkdown({ url, report, findings, unsure, notChecked, leftOut, byEye = [], states }, title = 'Quick check') {
   const checked = report.some((r) => !r.doubt)
   const nothing = unsure.length ? 'Nothing certain.' : !checked ? 'Nothing was checked.' : notChecked.length ? 'Nothing found in what was checked.' : 'Nothing found.'
-  const lines = ['# Quick check', '', url, '', findings.length ? `${findings.length} finding${findings.length > 1 ? 's' : ''}.` : nothing, '']
+  const lines = [`# ${title}`, '', url, '', findings.length ? `${findings.length} finding${findings.length > 1 ? 's' : ''}.` : nothing, '']
   const list = (faults) => faults.forEach((f, i) => lines.push(`${i + 1}. **${f.check}**: ${f.what}. Seen at ${f.where.length} step${f.where.length > 1 ? 's' : ''}: ${firstFew(f.where, 4)}.`))
   list(findings)
   if (unsure.length) {
@@ -65,6 +82,8 @@ export function toMarkdown({ url, report, findings, unsure, notChecked, leftOut,
     for (const { what, why } of all) byReason.set(why, [...(byReason.get(why) ?? []), what])
     for (const [why, items] of byReason) lines.push(`- ${firstFew(items, 6)}: ${why}`)
   }
+  if (states === null) lines.push(...(lines.at(-1) ? [''] : []), 'The screens outside play were left out with --no-states.')
+  if (states?.length) lines.push(...(lines.at(-1) ? [''] : []), '## Screens outside play', '', ...statesToMarkdown(states))
   grouped('## Not checked', notChecked)
   grouped('## Look at by eye', byEye)
   if (leftOut.length) {

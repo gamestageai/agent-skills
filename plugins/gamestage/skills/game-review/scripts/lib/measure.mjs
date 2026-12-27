@@ -3,7 +3,12 @@
 
 // Runs inside the game's page, so it can use nothing from outside itself.
 // Returns the findings for this screen: [{ check, what }].
-export function measure({ step, finished, logoHint, strictScroll }) {
+// While a game is played, a loading screen (.gs-boot) is fading over it, so its words and
+// buttons are not the game's and are left out. With `cover`, the selector of a layer that
+// is the whole screen, that layer is what is measured, and nothing under it.
+export function measure({ step, finished, logoHint, strictScroll, cover: coverSelector }) {
+  const cover = coverSelector ? document.querySelector(coverSelector) : null
+  const NOT_THE_GAME = cover ? '.gs-consent, .gs-consent-footer' : '.gs-consent, .gs-consent-footer, .gs-boot'
   const found = []
   // The screen, not the page: a phone frame widens innerWidth to fit a page that
   // is too wide, which would measure the page against itself.
@@ -28,7 +33,7 @@ export function measure({ step, finished, logoHint, strictScroll }) {
   const name = (el) => (el.getAttribute('aria-label') || el.textContent || el.getAttribute('data-key') || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40)
   // A full-screen dialog (How to play on a first visit) is the screen: measure
   // only inside it, or everything under it reads as covered.
-  const modal = [...document.querySelectorAll('[aria-modal="true"], dialog[open], [role="dialog"]')].find((d) => {
+  const modal = cover ?? [...document.querySelectorAll('[aria-modal="true"], dialog[open], [role="dialog"]')].find((d) => {
     if (!shown(d)) return false
     // Opened with showModal() at any size: the browser has made the rest inert.
     if (d.matches('dialog:modal')) return true
@@ -141,7 +146,7 @@ export function measure({ step, finished, logoHint, strictScroll }) {
     return null
   }
   // Text with a node of its own.
-  const texts = [...document.querySelectorAll('body *')].filter((el) => shown(el) && !spokenOnly(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+  const texts = [...document.querySelectorAll('body *')].filter((el) => (!cover || cover.contains(el)) && shown(el) && !spokenOnly(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
   for (const el of texts) {
     const cs = getComputedStyle(el)
     const t = el.textContent.trim().replace(/\s+/g, ' ')
@@ -179,7 +184,7 @@ export function measure({ step, finished, logoHint, strictScroll }) {
       if (tight) found.push({ check: 'tight-words', what: `"${tight[1][1]} ${tight[1][2]}" reads as one word: the space is too narrow for ${px}px type` })
     }
     // 4d. Words against the edge of the filled or outlined box they sit in. A small badge is all edge, so only a wide box counts.
-    if (inScope(el) && !el.closest('.gs-consent, .gs-consent-footer, .gs-boot')) {
+    if (inScope(el) && !el.closest(NOT_THE_GAME)) {
       const box = el.closest('button, a') ? null : boxRound(el)
       const range = document.createRange()
       // Its own words, without the badge or mark beside them.
@@ -237,7 +242,7 @@ export function measure({ step, finished, logoHint, strictScroll }) {
   // Copies that each sit in a different question are content: two matches on the same court. A copy's
   // question is the smallest box round it that holds two or more answers.
   // Any button may be an answer, except a game's main action and Gamestage's own.
-  const answers = [...document.querySelectorAll('[role="radio"], input[type="radio"], button:not([data-gs-main])')].filter((b) => !b.closest('.gs-consent, .gs-consent-footer, .gs-boot'))
+  const answers = [...document.querySelectorAll('[role="radio"], input[type="radio"], button:not([data-gs-main])')].filter((b) => !b.closest(NOT_THE_GAME))
   const questionOf = (el) => {
     let box = el.parentElement
     while (box && answers.filter((a) => box.contains(a)).length < 2) box = box.parentElement
@@ -289,9 +294,9 @@ export function measure({ step, finished, logoHint, strictScroll }) {
   // The game's button styles reach Gamestage's privacy link and make a box of it.
   const link = document.querySelector('.gs-links__toggle')
   if (link && shown(link) && !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(link).backgroundColor)) found.push({ check: 'styled-link', what: 'the game\'s button styles reach Gamestage\'s "Privacy and help" link' })
-  // A phone's column in the middle of a computer's screen.
-  if (vw >= 1000) {
-    const drawn = [...document.querySelectorAll('h1, h2, h3, p, img, button')].filter((el) => shown(el) && inScope(el) && !el.closest('.gs-consent, .gs-consent-footer, .gs-boot')).map((el) => el.getBoundingClientRect())
+  // A phone's column in the middle of a computer's screen. A loading screen is meant to be a mark in the middle.
+  if (vw >= 1000 && !cover) {
+    const drawn = [...document.querySelectorAll('h1, h2, h3, p, img, button')].filter((el) => shown(el) && inScope(el) && !el.closest(NOT_THE_GAME)).map((el) => el.getBoundingClientRect())
     const across = drawn.length ? Math.max(...drawn.map((r) => r.right)) - Math.min(...drawn.map((r) => r.left)) : vw
     if (across < vw * 0.5) found.push({ check: 'phone-column', what: `the game is ${Math.round(across)}px across in the middle of a ${vw}px screen` })
   }

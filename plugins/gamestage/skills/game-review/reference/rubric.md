@@ -35,7 +35,7 @@ would raise it.
 | U2 Reading | Can everything be read at arm's length? | Text is 15px or more, numbers line up in columns, and nothing is cut off, longest real names included |
 | U3 Colour and contrast | Does colour carry meaning, and never alone? | WCAG AA contrast, measured on every text and control. A state is also a word, a shape or a position |
 | U4 Words | Would a stranger understand every label? | Labels are nouns and verbs a player knows, one name for one thing, and no developer words |
-| U5 States | Is every state designed? | Loading, empty, offline, an error, a reload mid-game and a return visit each say what happened and what to do, and lose no progress |
+| U5 States | Is every state designed? | Loading, no round open, already played, a slow connection, a failed load, a reload mid-game and a return visit each say what happened and what to do, and lose no progress |
 | U6 Journey | Can a player get from the link to the end and on to the next thing? | No step could be dropped, there is a way back, and sign-in, share and next game each do what they say |
 | U7 Every screen and input | Does it work at each size, by touch, by keyboard and by screen reader? | It uses the room at 360, 390, 768 and 1280 wide. Focus is visible and in order, and controls are named |
 | U8 Identity | Is it one designed thing that could only be this game? | Type, colour, shape and motion come from one idea that belongs to the subject |
@@ -46,6 +46,10 @@ would raise it.
 - **Score G7 and G8 from the recordings or from playing.** Still pictures cannot show them.
 - **G3 comes from playing.** Play at least three full rounds and lose one on purpose. Write "judged
   from play, not measured" beside the G3 score in the report.
+- **Score U5 only from pictures.** Open the picture of every state under "Screens outside play" in the
+  quick check, and score the worst one. A state with no picture is "not seen": it cannot raise the
+  score, and the report names it. A state the game does not have is "none". With no pictures, U5 is
+  not scored.
 - **Never score play from a first screen.** If the game could not be played, leave G2 to G5 and G7
   unscored and say why.
 - **An area nobody could judge has no score.** Name it under "Not checked".

@@ -17,6 +17,7 @@ function within(ms, promise) {
 /**
  * A fresh browser context for one play of the game. Returns:
  *   context
+ *   send(request)   answers one of its requests from Node (lib/network.mjs)
  *   close()         closes it, and gives up waiting after a while
  *   blocked()       the requests a served game could not make: [{ what, why }]
  *   stopped()       'refused' when a session or a write was, 'time' when the play took
@@ -60,6 +61,7 @@ export async function openContext(browser, target, options) {
   }
   return {
     context,
+    send,
     async close() {
       clearTimeout(timer)
       await within(CLOSE_MS, closeContext())

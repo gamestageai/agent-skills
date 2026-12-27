@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-26-1
+version: 2026-12-27-1
 ---
 
 # Gamestage
 
-Pack version 2026-12-26-1.
-Pack digest b9cf737cc77dfa90.
+Pack version 2026-12-27-1.
+Pack digest b4de3671f8860615.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -1324,7 +1324,7 @@ season_points --dry-run` drafts a week of rounds from that dataset, and the
 same command with `--yes` writes them. On a game that plays one round a day
 (the default), the first fills today's empty round and each one after gets its
 own day; on a game set to Rotation they join today's edition. A push game with
-no dataset, or no round, deploys and shows fans "Come back tomorrow", so check
+no dataset, or no round, deploys and tells fans there is no round to play, so check
 both before you tell the developer it is live.
 
 **Shape their own data with the CLI, not by hand.** When they have a file, a
@@ -1745,8 +1745,11 @@ colours from the first frame, its name in its own font over a thin moving line
 only if the load takes longer than about 300 milliseconds, then the board. No
 Play button by default. You do not build this; call `gamestageReady()`
 correctly and it happens. Pass `{ resume: true }` when the fan has a round in
-progress and `{ failed: true }` when the game could not load (shows the error
-state and a retry button). Wait for `window.gamestageStart` or the
+progress, `{ closed: true }` when no round is open (no Play button, even with
+the start gate on) and `{ failed: true }` when the game could not load (shows
+the error state and a retry button). **With no round open, show the game's
+name and say there is nothing to play. Show no start button, and give a time
+only when the Engine named one.** Wait for `window.gamestageStart` or the
 `gamestage:start` event before opening anything that asks the fan something,
 such as How to play. **A Play button is a producer's switch**: Studio's "Wait
 for Play before starting" (`splash_start_gate`) brings it back for a game

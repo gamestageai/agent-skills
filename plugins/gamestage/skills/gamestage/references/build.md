@@ -1,6 +1,6 @@
 # Building the page
 
-Part of the Gamestage skill, pack version 2026-12-26-1. Read it while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings.
+Part of the Gamestage skill, pack version 2026-12-27-1. Read it while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings.
 
 ## Ask where the game runs, and make it load smoothly and fast
 
@@ -122,8 +122,11 @@ colours from the first frame, its name in its own font over a thin moving line
 only if the load takes longer than about 300 milliseconds, then the board. No
 Play button by default. You do not build this; call `gamestageReady()`
 correctly and it happens. Pass `{ resume: true }` when the fan has a round in
-progress and `{ failed: true }` when the game could not load (shows the error
-state and a retry button). Wait for `window.gamestageStart` or the
+progress, `{ closed: true }` when no round is open (no Play button, even with
+the start gate on) and `{ failed: true }` when the game could not load (shows
+the error state and a retry button). **With no round open, show the game's
+name and say there is nothing to play. Show no start button, and give a time
+only when the Engine named one.** Wait for `window.gamestageStart` or the
 `gamestage:start` event before opening anything that asks the fan something,
 such as How to play. **A Play button is a producer's switch**: Studio's "Wait
 for Play before starting" (`splash_start_gate`) brings it back for a game

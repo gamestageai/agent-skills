@@ -23,6 +23,16 @@ node scripts/quick-check.mjs --url https://example.com/my-game/
 node scripts/quick-check.mjs --folder ./my-game/dist
 ```
 
+It also looks at the screens a player meets **outside play**: loading, no round open, a round open
+with nothing in it, already played today, a slow connection, a failed load and its retry, a reload in
+the middle of a play, and a return visit. It makes each one happen by changing what its own browser is
+answered. The live game, its rounds and its content are not touched. On each it fails words, controls
+or a progress bar that cannot be read or seen, a missing game name, a control that starts a play while
+no round is open, a promise of a time that nothing the page was told supports, and loading that never
+ends. The report lists every state: its picture, "the game has none", or "not seen" with the reason. A
+state that was not seen has not passed. `node scripts/states.mjs` takes the same options and does only
+these; `--no-states` leaves them out of the quick check.
+
 It writes `quick-check.md`, `quick-check.json` and a picture of each screen, and prints where.
 
 | Exit code | Meaning |
@@ -81,7 +91,8 @@ player, and never enter a ranked or prize round to make a picture.
 1. **Write down three things.** Take them from the game's own files, and ask only for what they do
    not say: the address or folder, who plays it and where, and what the game is for.
 2. **Run the quick check.** Open the picture for each finding. Keep it only if the picture shows
-   it. Look at each unsure one in the game itself.
+   it. Look at each unsure one in the game itself. Then open every picture of a screen outside play,
+   with a finding or without: no measurement says that a screen is empty or its icon means nothing.
 3. **Wait for the capture.** With `--moves`, the quick check starts it for you when it finishes:
    pictures and recordings at one size, with reduced motion off and on. It prints where it writes
    them. G7 and G8 are scored only from those recordings, so judge the quick check's pictures

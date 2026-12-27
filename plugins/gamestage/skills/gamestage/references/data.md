@@ -1,6 +1,6 @@
 # Data and sources
 
-Part of the Gamestage skill, pack version 2026-12-26-1. Read it when the person says yes to seeing the data, or the game scores against figures.
+Part of the Gamestage skill, pack version 2026-12-27-1. Read it when the person says yes to seeing the data, or the game scores against figures.
 
 ## Ask what data the game needs, and offer the sources that exist
 
@@ -58,7 +58,7 @@ season_points --dry-run` drafts a week of rounds from that dataset, and the
 same command with `--yes` writes them. On a game that plays one round a day
 (the default), the first fills today's empty round and each one after gets its
 own day; on a game set to Rotation they join today's edition. A push game with
-no dataset, or no round, deploys and shows fans "Come back tomorrow", so check
+no dataset, or no round, deploys and tells fans there is no round to play, so check
 both before you tell the developer it is live.
 
 **Shape their own data with the CLI, not by hand.** When they have a file, a

@@ -3,7 +3,8 @@
 ## Judges
 
 Use three judges. Each is a fresh agent that did not build the game and does not see the others'
-scores. Give each one the pictures, the recordings, the quick check report, the three things you
+scores. Give each one the pictures, those of the
+screens outside play included, the recordings, the quick check report, the three things you
 wrote down, and only its own areas.
 
 | Judge | Scores | Reads |
@@ -63,6 +64,12 @@ Game <total> of <5 for each area scored>. Interface <total> of <5 for each area 
 | --- | --- | --- |
 | G3 Challenge | 4 (judged from play, not measured) | ... |
 
+## Screens outside play
+
+| State | Seen | What a player finds there |
+| --- | --- | --- |
+| No round open | <picture, "none", or "not seen"> | ... |
+
 ## What works
 
 <Two or three things you saw while playing.>
@@ -80,5 +87,6 @@ Game <total> of <5 for each area scored>. Interface <total> of <5 for each area 
 - <Everything the scripts listed, every area with no score, and findings dropped: how many.>
 ```
 
+List every state from the quick check's "Screens outside play", by the same name.
 List every area, with a score from 0 to 5 or "Not scored" and the reason. Give at most ten fixes, embarrassing ones first. Scores are a judgement by a model:
 compare them with this game's last review, never with another game's.

@@ -23,6 +23,10 @@
 // With --moves it then starts the capture in the background, at one size, so G7
 // and G8 always have recordings to be scored from. --no-capture stops it.
 //
+// Then it makes each screen outside play happen, and measures it too: loading, no round
+// open, already played, a slow or failed connection, a reload and a return visit
+// (lib/states.mjs). --no-states leaves them out.
+//
 // Every play is a test player's, or it does not happen (lib/test-player.mjs).
 //
 // Playwright comes from the global install. To use another copy, set PLAYWRIGHT to
@@ -39,7 +43,7 @@ import { axeSource, checkAccessibility } from './lib/accessibility.mjs'
 import { controls, fixtures, moved, runningClock, shifted } from './lib/between.mjs'
 import { checkLoaded, closeBrowser, gameFrame, openContext, openPage } from './lib/browser.mjs'
 import { isStarted, runCommand } from './lib/command.mjs'
-import { sortFindings, toMarkdown, withoutRepeats } from './lib/findings.mjs'
+import { sortFindings, statesNotSeen, toMarkdown, withoutRepeats } from './lib/findings.mjs'
 import { hostCover, measure, showRing } from './lib/measure.mjs'
 import { MOVES_FOLDER, loadMoves } from './lib/moves.mjs'
 import { SHARED_USAGE, parseOptions, parseSizes } from './lib/options.mjs'
@@ -48,6 +52,7 @@ import { plainText } from './lib/plain-text.mjs'
 import { launchBrowser } from './lib/playwright.mjs'
 import { waitForFirstScreen } from './lib/settle.mjs'
 import { firstVisit, pastStart, rejectButton } from './lib/start.mjs'
+import { outsidePlay } from './lib/states.mjs'
 import { openTarget } from './lib/target.mjs'
 
 const DEFAULT_WIDTHS = '360x640,375x667,430x932,1280x700'
@@ -58,6 +63,8 @@ ${SHARED_USAGE}
   --strict-scroll        a control the page must scroll to reach is a finding;
                          only a footer or a list scrolling inside the screen may hide one
   --reduced-motion       measure with reduced motion on, so a screen is not caught mid-animation
+  --no-states            leave out the screens outside play: loading, no round open,
+                         a failed connection and the rest
   --no-capture           with --moves, do not start the capture afterwards`
 
 const FIRST_SCREEN = { name: 'first', steps: [] }
@@ -180,6 +187,8 @@ export async function quickCheck(options, movesFolders = [MOVES_FOLDER]) {
   if (!axe) notChecked.push({ what: 'Accessibility', why: 'axe-core is not installed. Run: npm install -g axe-core' })
   const target = await openTarget(options)
   let out
+  let states = null // left out
+  const sheets = []
   try {
     out = newOutputFolder(options.out, options.folder)
     const browser = await launchBrowser(options.folder, target)
@@ -204,6 +213,14 @@ export async function quickCheck(options, movesFolders = [MOVES_FOLDER]) {
       for (const size of sizes) {
         for (const scenario of scenarios) await run(size, scenario)
       }
+      if (!options['no-states']) {
+        const outside = await outsidePlay({ browser, target, sizes, scenarios: all, options, out })
+        report.push(...outside.report)
+        byEye.push(...outside.byEye)
+        notChecked.push(...statesNotSeen(outside.states))
+        states = outside.states
+        sheets.push(...outside.sheets)
+      }
     } finally {
       await closeBrowser(browser)
     }
@@ -217,6 +234,8 @@ export async function quickCheck(options, movesFolders = [MOVES_FOLDER]) {
     ...sortFindings(report),
     notChecked: withoutRepeats(notChecked),
     byEye: withoutRepeats(byEye),
+    states,
+    sheets,
     leftOut: all.filter((scenario) => !scenarios.includes(scenario)).map(({ name }) => name),
   })
   writeFileSync(join(out, 'quick-check.json'), JSON.stringify(result, null, 2))
@@ -240,7 +259,7 @@ export function startCapture(options, out) {
 /** Runs the command. Returns its exit code. */
 export const main = (argv, movesFolders) =>
   runCommand(async () => {
-    const options = parseOptions(argv, { logo: { type: 'string' }, 'no-capture': { type: 'boolean' }, 'strict-scroll': { type: 'boolean' }, 'reduced-motion': { type: 'boolean' } })
+    const options = parseOptions(argv, { logo: { type: 'string' }, 'no-capture': { type: 'boolean' }, 'no-states': { type: 'boolean' }, 'strict-scroll': { type: 'boolean' }, 'reduced-motion': { type: 'boolean' } })
     if (options.help) {
       console.log(USAGE)
       return 0
