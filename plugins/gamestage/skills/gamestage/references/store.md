@@ -1,6 +1,6 @@
 # Game Store
 
-Part of the Gamestage skill, pack version 2026-12-27-2. Read it while you build or improve a game's result or reveal moments, and only when `gamestage --json ads status <game>` reports the game approved for ads.
+Part of the Gamestage skill, pack version 2026-12-27-3. Read it while you build or improve a game's result or reveal moments, and only when `gamestage --json ads status <game>` reports the game approved for ads.
 
 ## Suggest a Game Store where the game has ads switched on
 

@@ -3,7 +3,7 @@
 // answered, photographed, and measured. A play here is a test player's, as everywhere else.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CONTROLS, collectTimes, emptyPromise, isChoice, isEngine, isPlay, messageWithoutRound, offersRetry, offersStart, readScreen, roundKind, saysPlayed, withoutRound } from './between-rounds.mjs'
+import { CONTROLS, collectTimes, emptyPromise, frameWithoutRound, isChoice, isEngine, isPlay, messagesIn, offersRetry, offersStart, readScreen, roundKind, saysPlayed, withoutRound } from './between-rounds.mjs'
 import { checkLoaded, gameFrame, openContext, openPage } from './browser.mjs'
 import { unreadable } from './contrast.mjs'
 import { STATES } from './findings.mjs'
@@ -92,9 +92,8 @@ async function answer(game, target, how) {
       socket.onMessage((message) => server.send(message))
       server.onMessage(async (message) => {
         const text = String(message)
-        const mine = how.gap ? messageWithoutRound(text, how.gap) : text
-        const json = mine && text.indexOf('{') > 0 ? mine.slice(mine.indexOf('{')) : null
-        if (json) try { learn(JSON.parse(json)) } catch { /* not every message holds JSON */ }
+        const mine = how.gap ? frameWithoutRound(text, how.gap) : text
+        for (const each of messagesIn(mine ?? '')) if (each.includes('{')) try { learn(JSON.parse(each.slice(each.indexOf('{')))) } catch { /* not every message holds JSON */ }
         if (how.lateMs) await sleep(how.lateMs)
         if (mine !== null) socket.send(mine === text ? message : mine)
       })
@@ -217,7 +216,6 @@ export async function outsidePlay({ browser, target, sizes, scenarios = [], opti
     const cover = await coverOf(frame)
     const file = `${size.width}x${size.height}-outside-${`${state} ${part}`.trim().toLowerCase().replace(/[^a-z]+/g, '-')}.png`
     await page.screenshot({ path: join(out, file) })
-    if (process.env.DBG) (await import('node:fs')).writeFileSync(join(out, file + '.html'), await frame.content())
     const names = told.names.size ? [...told.names] : [(await frame.title()).trim().split(/\s+[|\u2013\u2014-]\s+/).sort((a, b) => b.length - a.length)[0]]
     const screen = await read(frame, names)
     const findings = await frame.evaluate(measure, { step: 'outside', finished: false, strictScroll: Boolean(options['strict-scroll']), cover })

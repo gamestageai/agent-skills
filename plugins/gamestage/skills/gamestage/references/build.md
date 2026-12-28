@@ -1,6 +1,6 @@
 # Building the page
 
-Part of the Gamestage skill, pack version 2026-12-27-2. Read it while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings.
+Part of the Gamestage skill, pack version 2026-12-27-3. Read it while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings.
 
 ## Ask where the game runs, and make it load smoothly and fast
 
@@ -381,7 +381,7 @@ by the Studio field keys:
 
 ```json
 {
-  "display_name": "Wages",
+  "display_name": "Kicks",
   "how_to_play": "Pick one player from each line. Stay under £1,000,000 a week.",
   "play_button_label": "Select Player",
   "primary_colour": "#1D428A",

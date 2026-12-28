@@ -44,8 +44,18 @@ export const isPlay = ({ pathname }) => /\/(plays|answers|runs|picks)\/?$/.test(
 /** A write that holds a choice the player made, and not only the start of a play. */
 export const isChoice = ({ pathname }) => /\/(rounds\/[^/]+\/plays|answers|picks)\/?$/.test(pathname)
 
-/** The same for one message of Interaction Cloud's live connection. Null when the page must not get it. */
-export function messageWithoutRound(message, gap, now = Date.now()) {
+/** Interaction Cloud packs several messages into one frame, each ended by this. */
+const END = '\0'
+export const messagesIn = (frame) => frame.split(END).filter(Boolean)
+
+/** The same for one frame of Interaction Cloud's live connection. Null when the page must not get any of it. */
+export function frameWithoutRound(frame, gap, now = Date.now()) {
+  if (!frame.includes(END)) return messageWithoutRound(frame, gap, now)
+  const kept = messagesIn(frame).map((message) => messageWithoutRound(message, gap, now)).filter((message) => message !== null)
+  return kept.length ? kept.map((message) => message + END).join('') : null
+}
+
+function messageWithoutRound(message, gap, now = Date.now()) {
   if (gap === 'empty') return /^l-[0-9a-f-]+\/(create|update)\//.test(message) ? null : message
   const [, head, json] = /^(l-[0-9a-f-]+\/listings\/\d+\/)(\{[^]*\})$/.exec(message) ?? []
   if (!json) return message
