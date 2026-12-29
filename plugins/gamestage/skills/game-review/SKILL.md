@@ -104,6 +104,9 @@ player, and never enter a ranked or prize round to make a picture.
    node scripts/capture.mjs --url <address> --moves <name> --answer <answer> --widths 390x844,1280x800
    ```
 
+   Add `--pictures-only` when nobody will watch the recordings: it writes the pictures alone, at
+   full motion, in a fraction of the time. `manifest.json` lists what could not be captured, and why.
+
 4. **Play it and judge it.** Read [`reference/play.md`](reference/play.md) for how to play,
    [`reference/rubric.md`](reference/rubric.md) for what each score means, and
    [`reference/judging.md`](reference/judging.md) for who judges what.

@@ -9,7 +9,10 @@
 // also writes a PNG after each step and a short clip of it, which needs ffmpeg;
 // without ffmpeg it keeps the whole recording instead.
 //
-// manifest.json lists every capture. Exits 0 when everything was captured, and 2
+// With --pictures-only it writes the PNGs alone, with reduced motion off: a reader of
+// still pictures waits for no recording and no clip.
+//
+// manifest.json lists every capture, and in notChecked what could not be. Exits 0 when everything was captured, and 2
 // when something could not be.
 //
 // Every play is a test player's, or it does not happen (lib/test-player.mjs).
@@ -35,12 +38,13 @@ import { openTarget } from './lib/target.mjs'
 const USAGE = `Usage: node capture.mjs (--url <url> | --folder <dir>) [options]
 ${SHARED_USAGE}
   --scenario <name>      capture only this scenario of the moves (repeatable)
+  --pictures-only        only the pictures, at full motion: no recordings or clips
   --seconds <n>          length of the first recording (default 8)
   --widths 390x844,...   screen sizes (default: the placement in the folder's
                          gamestage.yaml, else 390x844,768x1024)`
 
 export function parseCaptureOptions(argv) {
-  const { scenario: scenarios = [], seconds = '8', ...options } = parseOptions(argv, { scenario: { type: 'string', multiple: true }, seconds: { type: 'string' } })
+  const { scenario: scenarios = [], seconds = '8', ...options } = parseOptions(argv, { scenario: { type: 'string', multiple: true }, seconds: { type: 'string' }, 'pictures-only': { type: 'boolean' } })
   if (!(Number(seconds) > 0 && Number(seconds) <= 60)) throw new Error('--seconds must be more than 0 and at most 60.')
   if (scenarios.length && !options.moves && !options.help) throw new Error('--scenario chooses from the moves, so give --moves too.')
   return { ...options, scenarios, seconds: Number(seconds) }
@@ -56,6 +60,19 @@ async function chosenScenarios({ moves, scenarios: wanted, answer }, movesFolder
 
 const FIRST_SCREEN = 'first screen'
 export const MOTIONS = ['no-preference', 'reduce']
+
+// Every play opens the page afresh, so one that never finishes loading is waited for once.
+const LOAD_MS = 10_000
+let neverLoads = false
+// Null once it has loaded, or why it is captured as it was.
+async function waitForLoad(page) {
+  if (neverLoads) return (await page.evaluate(() => document.readyState === 'complete')) ? null : `Not waited for: the page had not finished loading in ${LOAD_MS / 1000} seconds before, so it was captured as it was.`
+  return page.waitForLoadState('load', { timeout: LOAD_MS }).then(() => null, (error) => {
+    if (error.name !== 'TimeoutError') throw error
+    neverLoads = true
+    return `The page did not finish loading in ${LOAD_MS / 1000} seconds, so it was captured as it was.`
+  })
+}
 
 export function captureName(kind, size, motion, step) {
   const stem = [kind, `${size.width}`, motion === 'reduce' ? 'reduced' : 'motion', step].filter(Boolean).join('-')
@@ -76,8 +93,8 @@ function cutClip(source, target, { start, end }) {
   }
 }
 
-export function buildManifest({ target, host, sizes, captures, startedAt }) {
-  return { version: 1, startedAt, target, host: host ?? null, sizes, captures }
+export function buildManifest({ target, host, sizes, captures, notChecked = [], startedAt }) {
+  return { version: 1, startedAt, target, host: host ?? null, sizes, captures, notChecked }
 }
 
 // Both calls to ffmpeg run in the output folder: Windows looks for a program in the
@@ -93,7 +110,7 @@ function findFfmpeg(out) {
 
 // One size at one motion setting: how to open the game in it, photograph it, and
 // say what could not be captured.
-function setting({ browser, target, size, motion, out, record, notChecked }) {
+function setting({ browser, target, size, motion, out, record, notChecked, picturesOnly }) {
   const viewport = { width: size.width, height: size.height }
   const insets = size.insets && `:root{${Object.entries(size.insets).map(([k, v]) => `--gs-inset-${k}:${parseFloat(v) || 0}px`).join(';')}}`
   const base = { ...viewport, ...(size.edge ? { edge: size.edge } : {}), ...(size.insets ? { insets: size.insets } : {}), motion: motion === 'reduce' ? 'reduced' : 'full' }
@@ -103,9 +120,10 @@ function setting({ browser, target, size, motion, out, record, notChecked }) {
     inFolder: (file) => join(out, file),
     fileName: (kind, step) => captureName(kind, size, motion, step),
     record,
+    picturesOnly,
     skip: (what, why) => notChecked.push({ what: `${size.width}x${size.height} ${base.motion} motion, ${what}`, why }),
     async open(videoFolder) {
-      const game = await openContext(browser, target, { viewport, deviceScaleFactor: 2, reducedMotion: motion, recordVideo: { dir: join(out, videoFolder), size: viewport } })
+      const game = await openContext(browser, target, { viewport, deviceScaleFactor: 2, reducedMotion: motion, ...(picturesOnly ? {} : { recordVideo: { dir: join(out, videoFolder), size: viewport } }) })
       const openedAt = Date.now()
       const page = await game.context.newPage()
       if (insets) await page.addInitScript((css) => document.addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), { textContent: css }))), insets)
@@ -121,7 +139,7 @@ function setting({ browser, target, size, motion, out, record, notChecked }) {
     async close(game) {
       await game.close()
       notChecked.push(...game.blocked())
-      return recordingOf(game.page)
+      return picturesOnly ? null : recordingOf(game.page)
     },
   }
 }
@@ -135,16 +153,14 @@ async function captureOpening(at, seconds) {
     await openPage(page, at.target.entry, { waitUntil: 'commit' })
     await page.waitForTimeout(150)
     await at.shoot(page, 'loading', null, 'Loading moment')
-    await page.waitForLoadState('load').catch((error) => {
-      if (error.name !== 'TimeoutError') throw error
-      at.skip(FIRST_SCREEN, 'The page did not finish loading in 30 seconds.')
-    })
+    const unloaded = await waitForLoad(page)
+    if (unloaded) at.skip(FIRST_SCREEN, unloaded)
     const frame = await gameFrame(page, at.target.hosted)
     await checkLoaded(frame)
     const notReady = await waitForFirstScreen(page, frame)
     if (notReady) at.skip(FIRST_SCREEN, notReady)
     await at.shoot(page, 'first-screen', null, 'First screen')
-    await page.waitForTimeout(Math.max(0, seconds * 1000 - (Date.now() - game.openedAt)))
+    if (!at.picturesOnly) await page.waitForTimeout(Math.max(0, seconds * 1000 - (Date.now() - game.openedAt)))
     const doubt = game.whyNotJudged()
     if (doubt) at.skip(FIRST_SCREEN, doubt)
   } catch (error) {
@@ -168,7 +184,8 @@ async function captureScenario(at, scenario, { folder, answer, hasFfmpeg }) {
   const { width, height, motion } = at.base
   const done = []
   try {
-    await openPage(page, at.target.entry)
+    await openPage(page, at.target.entry, { waitUntil: 'commit' })
+    await waitForLoad(page)
     const frame = await gameFrame(page, at.target.hosted)
     await checkLoaded(frame)
     await page.waitForTimeout(1500)
@@ -223,7 +240,7 @@ export async function capture(options, movesFolders = [MOVES_FOLDER]) {
   const notChecked = []
   const startedAt = new Date().toISOString()
   const writeManifest = () => {
-    const manifest = buildManifest({ target: options.url ?? options.folder, host: options.host, sizes, captures, startedAt })
+    const manifest = buildManifest({ target: options.url ?? options.folder, host: options.host, sizes, captures, notChecked: withoutRepeats(notChecked), startedAt })
     writeFileSync(join(out, 'manifest.json'), JSON.stringify(plainText(manifest), null, 2) + '\n')
     return manifest
   }
@@ -235,7 +252,8 @@ export async function capture(options, movesFolders = [MOVES_FOLDER]) {
   let out
   try {
     out = newOutputFolder(options.out, options.folder)
-    const hasFfmpeg = findFfmpeg(out)
+    const picturesOnly = Boolean(options['pictures-only'])
+    const hasFfmpeg = !picturesOnly && findFfmpeg(out)
     const browser = await launchBrowser(options.folder, target)
     try {
       let stopped = null
@@ -251,8 +269,8 @@ export async function capture(options, movesFolders = [MOVES_FOLDER]) {
         writeManifest()
       }
       for (const size of sizes) {
-        for (const motion of MOTIONS) {
-          const at = setting({ browser, target, size, motion, out, record, notChecked })
+        for (const motion of picturesOnly ? MOTIONS.slice(0, 1) : MOTIONS) {
+          const at = setting({ browser, target, size, motion, out, record, notChecked, picturesOnly })
           await run(at, FIRST_SCREEN, () => captureOpening(at, options.seconds))
           for (const scenario of scenarios) await run(at, scenario.name, () => captureScenario(at, scenario, { ...options, hasFfmpeg }))
         }
