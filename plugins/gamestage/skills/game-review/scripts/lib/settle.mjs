@@ -28,11 +28,14 @@ export function screenNow() {
     }
     return false
   })
+  // Gamestage's loading screen lets taps through as it fades, so a hit test misses it. One with a button of its own is the screen.
+  const boot = document.querySelector('.gs-boot')
+  const fading = Boolean(boot) && shown(boot) && !controls.some((control) => boot.contains(control))
   const places = controls.map((control) => {
     const r = control.getBoundingClientRect()
     return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)},${Math.round(r.height)}`
   })
-  return { covered, places: places.join(' ') }
+  return { covered: covered || fading, places: places.join(' ') }
 }
 
 /**

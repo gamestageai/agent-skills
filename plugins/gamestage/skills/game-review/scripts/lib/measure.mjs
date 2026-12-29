@@ -2,7 +2,7 @@
 // change nothing. No model is called.
 
 // Runs inside the game's page, so it can use nothing from outside itself.
-// Returns the findings for this screen: [{ check, what }].
+// Returns the findings for this screen: [{ check, what, el }], `el` the part of the page where one is about a part.
 // While a game is played, a loading screen (.gs-boot) is fading over it, so its words and
 // buttons are not the game's and are left out. With `cover`, the selector of a layer that
 // is the whole screen, that layer is what is measured, and nothing under it.
@@ -40,6 +40,19 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
     const r = d.getBoundingClientRect()
     return r.width * r.height >= 0.8 * vw * vh
   })
+  // Which part of the page a finding is about, whatever it says or measures: its tag, and its own classes or those nearest round it.
+  const partOf = (el) => [el.tagName.toLowerCase(), ...(el.closest('[class]:not([class=""])')?.classList ?? [])].join('.')
+  // What a player sees at a point of these words. A pop-up that lets taps through is not there for a hit test, so ask as if it took them.
+  const topAt = (el, x, y) => {
+    if (getComputedStyle(el).pointerEvents !== 'none') return document.elementFromPoint(x, y)
+    const [had, value, priority] = [el.hasAttribute('style'), el.style.getPropertyValue('pointer-events'), el.style.getPropertyPriority('pointer-events')]
+    el.style.setProperty('pointer-events', 'auto', 'important')
+    const top = document.elementFromPoint(x, y)
+    if (value) el.style.setProperty('pointer-events', value, priority)
+    else el.style.removeProperty('pointer-events')
+    if (!had) el.removeAttribute('style')
+    return top
+  }
   const inScope = (el) => !modal || modal.contains(el)
   // The visible box of the nearest scrolling ancestor: text scrolled out of it is
   // reachable, not hidden.
@@ -102,7 +115,7 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
     const top = document.elementFromPoint(x, y)
     if (top && top !== el && !el.contains(top) && !top.contains(el) && !scrollsClear(el, top)) {
       const over = top.closest('button, [role="button"], a[href], [data-key]') ?? top
-      found.push({ check: 'covered', what: `"${name(el)}" is under "${name(over)}"`, at: [Math.round(x), Math.round(y)] })
+      found.push({ check: 'covered', what: `"${name(el)}" is under "${name(over)}"`, el: partOf(over), at: [Math.round(x), Math.round(y)] })
     }
   }
   // 2. Two controls whose boxes overlap (one not inside the other).
@@ -114,7 +127,7 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
       const w = Math.min(a.right, b.right) - Math.max(a.left, b.left)
       const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
       // A row passing behind a bar that stays put is how a scrolling list looks, here as in 1.
-      if (w > 4 && h > 4 && !scrollsClear(controls[i], controls[j]) && !scrollsClear(controls[j], controls[i])) found.push({ check: 'overlap', what: `"${name(controls[i])}" and "${name(controls[j])}" overlap by ${Math.round(w)}x${Math.round(h)}px` })
+      if (w > 4 && h > 4 && !scrollsClear(controls[i], controls[j]) && !scrollsClear(controls[j], controls[i])) found.push({ check: 'overlap', what: `"${name(controls[i])}" and "${name(controls[j])}" overlap by ${Math.round(w)}x${Math.round(h)}px`, el: partOf(controls[j]) })
     }
   // 3. A control off the side, or below the fold where nothing scrolls to it.
   // Below the fold on a page that scrolls is the one scroll area doing its job.
@@ -131,7 +144,7 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
   const reachable = strictScroll ? (el) => Boolean(el.closest('footer')) || (scrollBox(el)?.bottom ?? Infinity) <= vh + 1 : scrollsTo
   for (const el of controls) {
     const r = el.getBoundingClientRect()
-    if ((r.bottom > vh + 1 && !reachable(el)) || r.right > vw + 1 || r.left < -1) found.push({ check: 'off-screen', what: `"${name(el)}" ends at ${Math.round(r.right)}x${Math.round(r.bottom)} in a ${vw}x${vh} frame` })
+    if ((r.bottom > vh + 1 && !reachable(el)) || r.right > vw + 1 || r.left < -1) found.push({ check: 'off-screen', what: `"${name(el)}" ends at ${Math.round(r.right)}x${Math.round(r.bottom)} in a ${vw}x${vh} frame`, el: partOf(el) })
   }
   // How near words may come to the side of the box they sit in.
   const EDGE_PX = 5
@@ -152,7 +165,7 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
     const t = el.textContent.trim().replace(/\s+/g, ' ')
     const px = parseFloat(cs.fontSize)
     // 4. Text cut off by its own box.
-    if ((cs.overflow + cs.overflowX).includes('hidden') && el.scrollWidth > el.clientWidth + 1) found.push({ check: 'clipped', what: `"${t.slice(0, 40)}" is cut off (${el.scrollWidth}px in ${el.clientWidth}px)` })
+    if ((cs.overflow + cs.overflowX).includes('hidden') && el.scrollWidth > el.clientWidth + 1) found.push({ check: 'clipped', what: `"${t.slice(0, 40)}" is cut off (${el.scrollWidth}px in ${el.clientWidth}px)`, el: partOf(el) })
     // 4b. Text hidden by something drawn over it, or by a scrolling box it sits outside of:
     //     the point at its centre belongs to another element.
     {
@@ -164,8 +177,8 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
       const box = scrollBox(el)
       const scrolledAway = box && (y < box.top || y > box.bottom || x < box.left || x > box.right)
       if (inScope(el) && !scrolledAway && g.width > 1 && x > 0 && y > 0 && x < vw && y < vh) {
-        const top = document.elementFromPoint(x, y)
-        if (top && top !== el && !el.contains(top) && !top.contains(el) && !scrollsClear(el, top)) found.push({ check: 'hidden-text', what: `"${t.slice(0, 40)}" is hidden under "${name(top.closest('button, [role="button"], a[href]') ?? top)}"` })
+        const top = topAt(el, x, y)
+        if (top && top !== el && !el.contains(top) && !top.contains(el) && !scrollsClear(el, top)) found.push({ check: 'hidden-text', what: `"${t.slice(0, 40)}" is hidden under "${name(top.closest('button, [role="button"], a[href]') ?? top)}"`, el: partOf(el) })
       }
     }
     // 4c. Two words that read as one: the space between them, letter spacing and kerning
@@ -181,7 +194,7 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
       // Each space with the whole word on either side, so "one two three" gives both.
       const spaces = [...el.childNodes].filter((n) => n.nodeType === 3).flatMap((n) => [...n.textContent.matchAll(/(?<=(\S+)) (?=(\S+))/g)].map((m) => [n, m]))
       const tight = spaces.find(([n, m]) => box(n, m.index).width < px * 0.15 && Math.abs(box(n, m.index - 1).top - box(n, m.index + 1).top) < 2)
-      if (tight) found.push({ check: 'tight-words', what: `"${tight[1][1]} ${tight[1][2]}" reads as one word: the space is too narrow for ${px}px type` })
+      if (tight) found.push({ check: 'tight-words', what: `"${tight[1][1]} ${tight[1][2]}" reads as one word: the space is too narrow for ${px}px type`, el: partOf(el) })
     }
     // 4d. Words against the edge of the filled or outlined box they sit in. A small badge is all edge, so only a wide box counts.
     if (inScope(el) && !el.closest(NOT_THE_GAME)) {
@@ -192,14 +205,14 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
       if (box && lines.length) {
         const b = box.getBoundingClientRect()
         const gap = Math.min(Math.min(...lines.map((r) => r.left)) - b.left, b.right - Math.max(...lines.map((r) => r.right)))
-        if (b.width > 120 && gap > -1 && gap < EDGE_PX) found.push({ check: 'edge-text', what: `"${t.slice(0, 40)}" sits ${Math.max(0, Math.round(gap))}px from the edge of its box: give the words at least 8px` })
+        if (b.width > 120 && gap > -1 && gap < EDGE_PX) found.push({ check: 'edge-text', what: `"${t.slice(0, 40)}" sits ${Math.max(0, Math.round(gap))}px from the edge of its box: give the words at least 8px`, el: partOf(el) })
       }
     }
     // 5. Text below 12px.
-    if (px < 12) found.push({ check: 'small-text', what: `"${t.slice(0, 40)}" at ${px}px` })
+    if (px < 12) found.push({ check: 'small-text', what: `"${t.slice(0, 40)}" at ${px}px`, el: partOf(el) })
     // 6. An eyebrow: small capitals, spaced out.
     const caps = cs.textTransform === 'uppercase' || (t.length > 3 && t === t.toUpperCase() && /[A-Z]{3}/.test(t))
-    if (caps && px <= 14 && parseFloat(cs.letterSpacing) > 0.5 && !el.closest('[data-key], button')) found.push({ check: 'eyebrow', what: `"${t.slice(0, 40)}" is a small spaced capital label` })
+    if (caps && px <= 14 && parseFloat(cs.letterSpacing) > 0.5 && !el.closest('[data-key], button')) found.push({ check: 'eyebrow', what: `"${t.slice(0, 40)}" is a small spaced capital label`, el: partOf(el) })
   }
   // 6b. Two pieces of text on one line with no space between them, so they read as one: "Today's scoreDay 1".
   //     One of them holds a space, so a name styled in two halves is not one.
@@ -229,7 +242,7 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
     const el = document.activeElement
     if (el && el !== document.body && el.getAttribute('tabindex') === '-1' && !el.matches('button, a[href], input, select, textarea, [role="button"], [role="dialog"], dialog') && shown(el) && inScope(el)) {
       const cs = getComputedStyle(el)
-      if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) found.push({ check: 'focus-box', what: `"${name(el)}" has a focus ring round it, and nobody can press it: keep the focus there for screen readers and set outline: none on it` })
+      if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) found.push({ check: 'focus-box', what: `"${name(el)}" has a focus ring round it, and nobody can press it: keep the focus there for screen readers and set outline: none on it`, el: partOf(el) })
     }
   }
   // 6d. A library cell that draws its own tick or cross, with the game's own drawn over it.
@@ -260,7 +273,7 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
     if (texts.some((o) => o !== el && o.contains(el) && o.textContent.trim().replace(/\s+/g, ' ') === t)) continue
     seen.set(t, [...(seen.get(t) ?? []), el])
   }
-  for (const [t, copies] of seen) if (copies.length > 1 && !eachInItsOwnQuestion(copies)) found.push({ check: 'duplicate', what: `"${t.slice(0, 50)}" is on screen ${copies.length} times` })
+  for (const [t, copies] of seen) if (copies.length > 1 && !eachInItsOwnQuestion(copies)) found.push({ check: 'duplicate', what: `"${t.slice(0, 50)}" is on screen ${copies.length} times`, el: partOf(copies[0]) })
   // 8. A tile letter outside its tile.
   for (const tile of document.querySelectorAll('[data-guess] [data-gs-mark], [data-guess] [data-mark], .wg-tile')) {
     if (!shown(tile) || !tile.textContent.trim()) continue

@@ -3,13 +3,14 @@
 /** Every state, by the name a report uses. */
 export const STATES = ['Loading', 'No round open', 'Round open with nothing in it', 'Already played today', 'Slow connection', 'Failed load', 'Reload in the middle of a play', 'Return visit']
 
-/** Groups the same finding at several steps into one: [{ check, what, where }]. */
+/** Groups the same finding at several steps into one: [{ check, what, where, els }]. `els`: the parts of the page it is about, so a later version's findings can be matched whatever their words say. */
 export function groupFindings(report) {
   const grouped = new Map()
   for (const r of report)
-    for (const f of r.findings) {
+    for (const { el, ...f } of r.findings) {
       const k = `${f.check}|${f.what}`
       const g = grouped.get(k) ?? { ...f, where: [] }
+      if (el) g.els = [...new Set([...(g.els ?? []), el])]
       g.where.push(`${r.size} ${r.scenario}/${r.step}`)
       grouped.set(k, g)
     }
@@ -19,15 +20,16 @@ export function groupFindings(report) {
     const m = /^"(.+)" is under "(.+)"$/.exec(g.what) ?? /^"(.+)" and "(.+)" overlap by/.exec(g.what)
     if (!m || !['covered', 'overlap'].includes(g.check)) continue
     const top = m[2]
-    const c = covers.get(top) ?? { check: 'covers', what: '', under: new Set(), where: new Set() }
+    const c = covers.get(top) ?? { check: 'covers', what: '', under: new Set(), where: new Set(), els: new Set() }
     c.under.add(m[1])
     g.where.forEach((w) => c.where.add(w))
+    g.els?.forEach((el) => c.els.add(el))
     covers.set(top, c)
     grouped.delete(k)
   }
   for (const [top, c] of covers) {
     const what = `"${top}" covers ${c.under.size} control${c.under.size > 1 ? 's' : ''} (${firstFew([...c.under], 6)})`
-    grouped.set(`covers|${top}`, { check: 'covers', what, where: [...c.where] })
+    grouped.set(`covers|${top}`, { check: 'covers', what, where: [...c.where], ...(c.els.size ? { els: [...c.els] } : {}) })
   }
   return [...grouped.values()].sort((a, b) => a.check.localeCompare(b.check))
 }

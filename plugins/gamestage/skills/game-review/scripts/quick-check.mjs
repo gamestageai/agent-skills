@@ -44,6 +44,7 @@ import { controls, fixtures, moved, runningClock, shifted } from './lib/between.
 import { checkLoaded, closeBrowser, gameFrame, openContext, openPage } from './lib/browser.mjs'
 import { isStarted, runCommand } from './lib/command.mjs'
 import { sortFindings, statesNotSeen, toMarkdown, withoutRepeats } from './lib/findings.mjs'
+import { layout } from './lib/layout.mjs'
 import { hostCover, measure, showRing } from './lib/measure.mjs'
 import { MOVES_FOLDER, loadMoves } from './lib/moves.mjs'
 import { SHARED_USAGE, parseOptions, parseSizes } from './lib/options.mjs'
@@ -117,7 +118,7 @@ async function checkScenario({ browser, target, size, scenario, options, out, ax
       await page.screenshot({ path: join(out, file) })
       const doubt = game.whyNotJudged()
       if (doubt) skip(step, doubt)
-      report.push({ size: name, scenario: scenario.name, step, file, findings, doubt })
+      report.push({ size: name, scenario: scenario.name, step, file, findings, doubt, ...(phone ? { layout: await frame.evaluate(layout) } : {}) })
     }
     // Only where things stand, for the screens a play does not stop to look at.
     look.peek = async () => { peeked.push(...(await places())) }

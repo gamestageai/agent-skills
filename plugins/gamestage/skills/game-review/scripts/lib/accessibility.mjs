@@ -23,6 +23,7 @@ export const accessibilityFindings = (violations) =>
   violations.map((v) => ({
     check: 'accessibility',
     what: `${v.help} (${v.id}): ${v.nodes.slice(0, 3).map((n) => n.html.replace(/\s+/g, ' ').slice(0, 90)).join('; ')}`,
+    el: v.id,
   }))
 
 /** What axe-core could not decide, such as contrast over a picture. A person looks at these. */
