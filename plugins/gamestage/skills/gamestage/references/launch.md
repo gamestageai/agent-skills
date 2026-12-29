@@ -1,6 +1,6 @@
 # Launching a customer's game
 
-Part of the Gamestage skill, pack version 2026-12-27-3. Read it when the game is for a customer: at kick-off, before its first release, before it goes live, and when its stakeholders review a build or you are asked to work through their comments.
+Part of the Gamestage skill, pack version 2026-12-29-1. Read it when the game is for a customer: at kick-off, before its first release, before it goes live, and when its stakeholders review a build or you are asked to work through their comments. Also when Monterosa staff want the Factory to build a new game.
 
 ## Set a game up for launch from the first day
 
@@ -150,6 +150,12 @@ The factory is for Monterosa staff for now; paid plans will follow. If the
 developer is not signed in with a Monterosa address, every `gamestage
 factory` command answers that it is staff only. Say so, and work through the
 comments yourself with `gamestage feedback list` instead. Do not retry.
+
+For Monterosa staff, when the developer asks for a new game and wants the
+factory to build it, run `npx gamestage factory new "<their idea>"` and do what
+it prints: it asks what a build needs, and every answer and the approval are
+the person's own. If the project has a Velocity folder, a design or a document
+about the game, name each file and ask before you add it with `--file`.
 
 For Monterosa staff, when the developer asks to send a game's comments to the
 factory, or to have the factory fix them:

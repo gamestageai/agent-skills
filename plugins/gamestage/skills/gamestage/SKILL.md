@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-27-3
+version: 2026-12-29-1
 ---
 
 # Gamestage
 
-Pack version 2026-12-27-3.
-Pack digest b7495314eb4d94dd.
+Pack version 2026-12-29-1.
+Pack digest 5c92465c94a829af.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -391,7 +391,7 @@ one of these.
 | `references/store.md` | while you build or improve a game's result or reveal moments, and only when `gamestage --json ads status <game>` reports the game approved for ads | Suggest a Game Store where the game has ads switched on |
 | `references/account.md` | when a command needs an account, refuses, or needs a person to approve something | Where the account sits in the journey; Human handoffs |
 | `references/fix.md` | when a game will not load, shows nothing or shows the wrong words, before you ask the person for anything | When a game will not load, or shows the wrong thing |
-| `references/launch.md` | when the game is for a customer: at kick-off, before its first release, before it goes live, and when its stakeholders review a build or you are asked to work through their comments | Set a game up for launch from the first day; Work through the comments on a game's review page; Send a game's review comments to the factory (Monterosa staff only) |
+| `references/launch.md` | when the game is for a customer: at kick-off, before its first release, before it goes live, and when its stakeholders review a build or you are asked to work through their comments. Also when Monterosa staff want the Factory to build a new game | Set a game up for launch from the first day; Work through the comments on a game's review page; Send a game's review comments to the factory (Monterosa staff only) |
 | `references/screens.md` | when the leaderboard or a graphic goes on a screen a crowd can see | Put the leaderboard on a screen a crowd can see; Put a live contest into the game |
 | `references/docs.md` | when the person asks something with a definite answer: which formats exist, what a command or field does | A factual question is answered by the hosted doc, in one hop; Where the detail is |
 | `references/install.md` | when the person asks how to install or update Gamestage, or this copy may be stale | Install this pack; First, check this pack is current |

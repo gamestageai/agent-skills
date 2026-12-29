@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-27-3
+version: 2026-12-29-1
 ---
 
 # Gamestage
 
-Pack version 2026-12-27-3.
-Pack digest b7495314eb4d94dd.
+Pack version 2026-12-29-1.
+Pack digest 5c92465c94a829af.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -2757,6 +2757,12 @@ The factory is for Monterosa staff for now; paid plans will follow. If the
 developer is not signed in with a Monterosa address, every `gamestage
 factory` command answers that it is staff only. Say so, and work through the
 comments yourself with `gamestage feedback list` instead. Do not retry.
+
+For Monterosa staff, when the developer asks for a new game and wants the
+factory to build it, run `npx gamestage factory new "<their idea>"` and do what
+it prints: it asks what a build needs, and every answer and the approval are
+the person's own. If the project has a Velocity folder, a design or a document
+about the game, name each file and ask before you add it with `--file`.
 
 For Monterosa staff, when the developer asks to send a game's comments to the
 factory, or to have the factory fix them:
