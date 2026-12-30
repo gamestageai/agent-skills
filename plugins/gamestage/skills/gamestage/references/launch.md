@@ -1,6 +1,6 @@
 # Launching a customer's game
 
-Part of the Gamestage skill, pack version 2026-12-29-1. Read it when the game is for a customer: at kick-off, before its first release, before it goes live, and when its stakeholders review a build or you are asked to work through their comments. Also when Monterosa staff want the Factory to build a new game.
+Part of the Gamestage skill, pack version 2026-12-30-1. Read it when the game is for a customer: at kick-off, before its first release, before it goes live, and when its stakeholders review a build or you are asked to work through their comments. Also when Monterosa staff want the Factory to build a new game.
 
 ## Set a game up for launch from the first day
 

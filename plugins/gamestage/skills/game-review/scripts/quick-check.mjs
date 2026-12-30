@@ -37,6 +37,7 @@
 
 import { spawn } from 'node:child_process'
 import { openSync, writeFileSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { axeSource, checkAccessibility } from './lib/accessibility.mjs'
@@ -57,6 +58,8 @@ import { outsidePlay } from './lib/states.mjs'
 import { openTarget } from './lib/target.mjs'
 
 const DEFAULT_WIDTHS = '360x640,375x667,430x932,1280x700'
+// Half the cores, so one size being measured does not slow another.
+const SIZES_AT_ONCE = Math.max(1, Math.min(5, Math.floor(availableParallelism() / 2)))
 const USAGE = `Usage: node quick-check.mjs (--url <url> | --folder <dir>) [options]
 ${SHARED_USAGE}
   --logo <text>          part of the logo's file name; checks the first screen shows it
@@ -78,11 +81,12 @@ function scenariosToRun(scenarios) {
 }
 
 // Opens the game afresh, measures the first screen, then measures after each step.
-async function checkScenario({ browser, target, size, scenario, options, out, axe, byEye }) {
+async function checkScenario({ browser, target, size, scenario, options, out, axe }) {
   const { width, height } = size
   const name = `${width}x${height}`
   const report = []
   const notChecked = []
+  const byEye = []
   const phone = width < 768
   const game = await openContext(browser, target, { viewport: size, deviceScaleFactor: 2, isMobile: phone, hasTouch: phone, ...(options['reduced-motion'] ? { reducedMotion: 'reduce' } : {}) })
   const skip = (step, why) => notChecked.push({ what: `${name} ${scenario.name}/${step}`, why })
@@ -149,7 +153,7 @@ async function checkScenario({ browser, target, size, scenario, options, out, ax
       await look('first')
     } catch (error) {
       skip('first', game.explain(error))
-      return { report, notChecked, stopped: game.stopped() }
+      return { report, notChecked, byEye, stopped: game.stopped() }
     }
     for (const step of scenario.steps) {
       const why = game.whyNotPlayed()
@@ -166,7 +170,7 @@ async function checkScenario({ browser, target, size, scenario, options, out, ax
         break
       }
     }
-    return { report, notChecked, stopped: game.stopped() }
+    return { report, notChecked, byEye, stopped: game.stopped() }
   } finally {
     await game.close()
     notChecked.push(...game.blocked())
@@ -199,20 +203,29 @@ export async function quickCheck(options, movesFolders = [MOVES_FOLDER]) {
         const what = `${size.width}x${size.height} ${scenario.name}`
         // After a refused session the first screens can still be seen.
         if (stopped === 'time' || (stopped && scenario !== FIRST_SCREEN)) {
-          notChecked.push({ what, why: 'Not run: play had already been stopped.' })
-          return
+          return { notChecked: [{ what, why: 'Not run: play had already been stopped.' }] }
         }
         try {
-          const result = await checkScenario({ browser, target, size, scenario, options, out, axe, byEye })
-          report.push(...result.report)
-          notChecked.push(...result.notChecked)
+          const result = await checkScenario({ browser, target, size, scenario, options, out, axe })
           stopped = result.stopped ?? stopped
+          return result
         } catch (error) {
-          notChecked.push({ what, why: `Not run: ${error.message.split('\n')[0]}` })
+          return { notChecked: [{ what, why: `Not run: ${error.message.split('\n')[0]}` }] }
         }
       }
-      for (const size of sizes) {
-        for (const scenario of scenarios) await run(size, scenario)
+      // The sizes are played side by side, and reported in the order they were given.
+      const results = sizes.map(() => [])
+      const waiting = [...sizes.entries()]
+      await Promise.all(Array.from({ length: SIZES_AT_ONCE }, async () => {
+        for (let next = waiting.shift(); next; next = waiting.shift()) {
+          const [i, size] = next
+          for (const scenario of scenarios) results[i].push(await run(size, scenario))
+        }
+      }))
+      for (const result of results.flat()) {
+        report.push(...(result.report ?? []))
+        notChecked.push(...result.notChecked)
+        byEye.push(...(result.byEye ?? []))
       }
       if (!options['no-states']) {
         const outside = await outsidePlay({ browser, target, sizes, scenarios: all, options, out })

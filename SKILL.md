@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-29-1
+version: 2026-12-30-1
 ---
 
 # Gamestage
 
-Pack version 2026-12-29-1.
-Pack digest 5c92465c94a829af.
+Pack version 2026-12-30-1.
+Pack digest 71a6841d1ccb09cf.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -1706,7 +1706,8 @@ the match as a thin strip with unreadable text and no hint to turn the phone.
 
 1. **The game's colour from the first frame.** In the head, before any script:
    `<meta name="color-scheme">`, `<meta name="theme-color">` with the
-   background colour, and a `<style>` painting `html, body` in it. Inside a
+   background colour, and a `<style>` painting `body` in it, and never `html`: a colour left
+   on `html` shows as a band under a game shorter than the window. Inside a
    native app this is the difference between the game appearing and a white
    flash first.
 2. **A loading state, never text.** A centred spinner, or a bar when progress is

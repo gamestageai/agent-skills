@@ -1,6 +1,6 @@
 # Building the page
 
-Part of the Gamestage skill, pack version 2026-12-29-1. Read it while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings.
+Part of the Gamestage skill, pack version 2026-12-30-1. Read it while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings.
 
 ## Ask where the game runs, and make it load smoothly and fast
 
@@ -83,7 +83,8 @@ the match as a thin strip with unreadable text and no hint to turn the phone.
 
 1. **The game's colour from the first frame.** In the head, before any script:
    `<meta name="color-scheme">`, `<meta name="theme-color">` with the
-   background colour, and a `<style>` painting `html, body` in it. Inside a
+   background colour, and a `<style>` painting `body` in it, and never `html`: a colour left
+   on `html` shows as a band under a game shorter than the window. Inside a
    native app this is the difference between the game appearing and a white
    flash first.
 2. **A loading state, never text.** A centred spinner, or a bar when progress is

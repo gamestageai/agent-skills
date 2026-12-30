@@ -2,7 +2,8 @@
 // judges nothing: two versions of a game are compared by it, to find words that wrap
 // in the new one and did not in the old. No model is called.
 
-// Runs in the page. { texts: [{ t, el, lines, box }], boxes: [{ t, el, h, line, box }] }:
+// Runs in the page. { texts: [{ t, el, lines, box, cut? }], boxes: [{ t, el, h, line, box }] }:
+// `cut` is true only where an ellipsis or a line limit cuts words short.
 // `t` the words, `el` the part of the page, `line` the height of one line of a card's words,
 // and `box` the place in `boxes` of the card round it, or -1.
 export function layout() {
@@ -32,7 +33,18 @@ export function layout() {
     for (const r of rects) if (r.top > foot - r.height / 2) { lines += 1; foot = r.bottom }
     const box = cardRound(el)
     for (let i = box; i >= 0; i = cardRound(cards[i].parentElement)) lineIn[i] = Math.min(lineIn[i], rects[0].height)
-    texts.push({ t: words(el), el: partOf(el), lines, box })
+    // A span can hold the words while the paragraph sets the limit.
+    let block = el
+    while (block.parentElement && getComputedStyle(block).display === 'inline') block = block.parentElement
+    const cs = getComputedStyle(block)
+    const ellipsis = cs.textOverflow === 'ellipsis' && cs.overflowX !== 'visible' && block.scrollWidth > block.clientWidth
+    const clamped = parseInt(cs.webkitLineClamp, 10) > 0 && block.scrollHeight > block.clientHeight
+    const text = { t: words(el), el: partOf(el), lines, box }
+    if (ellipsis || clamped) {
+      const edge = block.getBoundingClientRect()
+      if (block === el || rects.some((r) => (ellipsis && (r.right > edge.right || r.left < edge.left)) || (clamped && r.bottom > edge.bottom))) text.cut = true
+    }
+    texts.push(text)
   }
   return { texts, boxes: cards.map((el, i) => ({ t: words(el), el: partOf(el), h: Math.round(el.getBoundingClientRect().height), line: Number.isFinite(lineIn[i]) ? Math.round(lineIn[i]) : null, box: cardRound(el.parentElement) })) }
 }

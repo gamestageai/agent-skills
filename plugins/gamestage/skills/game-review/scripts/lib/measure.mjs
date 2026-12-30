@@ -26,7 +26,8 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
   const spokenOnly = (el) => {
     for (let e = el; e && e !== document.body; e = e.parentElement) {
       const cs = getComputedStyle(e)
-      if (/^inset\((?:50|100)%/.test(cs.clipPath) || (cs.overflowX !== 'visible' && (e.offsetWidth <= 2 || e.offsetHeight <= 2) && cs.position === 'absolute')) return true
+      if (cs.clip !== 'auto' || /^(inset\((?:50|100)%|circle\(0px)/.test(cs.clipPath)) return true
+      if (cs.overflowX !== 'visible' && e.offsetWidth <= 2 && e.offsetHeight <= 2) return true
     }
     return false
   }
@@ -158,8 +159,21 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
     }
     return null
   }
-  // Text with a node of its own.
-  const texts = [...document.querySelectorAll('body *')].filter((el) => (!cover || cover.contains(el)) && shown(el) && !spokenOnly(el) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+  // A flex row can leave a label a full line high but no room for its words. shown() skips it.
+  const ownWords = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').trim().replace(/\s+/g, ' ')
+  const labels = [...document.querySelectorAll('body *')].filter((el) => (!cover || cover.contains(el)) && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+  const texts = labels.filter((el) => shown(el) && !spokenOnly(el))
+  for (const el of labels) {
+    const r = el.getBoundingClientRect()
+    if (r.width >= 2 || r.height < 8 || r.right < 0 || r.left >= vw || r.bottom <= 0 || r.top >= vh) continue
+    if (!inScope(el) || el.closest(`${NOT_THE_GAME}, [hidden], [aria-hidden="true"], dialog:not([open]), details:not([open])`)) continue
+    if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || spokenOnly(el)) continue
+    const words = ownWords(el)
+    const control = el.closest('button, [role="button"], [role="radio"], a[href], [data-key]')
+    if (control && texts.some((other) => control.contains(other) && ownWords(other) === words && seenBox(other))) continue
+    const where = control ? ` in the "${name(control)}" button` : ''
+    found.push({ check: 'squeezed-words', what: `"${words.slice(0, 40)}" has less than 2px of space${where}`, el: partOf(el) })
+  }
   for (const el of texts) {
     const cs = getComputedStyle(el)
     const t = el.textContent.trim().replace(/\s+/g, ' ')
@@ -302,11 +316,30 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
   }
   // 9. Sideways scroll.
   if (root.scrollWidth > vw + 1) found.push({ check: 'sideways', what: `the page is ${root.scrollWidth}px wide in a ${vw}px frame` })
+  // A short body leaves html showing below it. Count only clear rows, even when a fixed bar lets taps through.
+  const html = getComputedStyle(document.documentElement)
+  const clear = (colour) => /transparent|rgba\([^)]*, 0\)/.test(colour)
+  let bottom = Math.max(0, document.body.getBoundingClientRect().bottom)
+  if (!cover && vh - bottom >= 8 && html.backgroundImage === 'none' && html.backgroundColor !== bg &&
+      !clear(html.backgroundColor) && !clear(bg) && ![...document.querySelectorAll('.gs-boot')].some(shown)) {
+    const boxes = [...document.querySelectorAll('body *')].filter((el) => el.getBoundingClientRect().bottom > bottom && shown(el))
+      .map(seenBox).filter(Boolean).sort((a, b) => a.top - b.top)
+    let band = 0
+    for (const box of boxes) {
+      band = Math.max(band, box.top - bottom)
+      bottom = Math.max(bottom, box.bottom)
+    }
+    band = Math.max(band, vh - bottom)
+    if (band >= 8) found.push({ check: 'page-band', what: `The ${Math.floor(band)}px band below the body shows html's colour, ${html.backgroundColor}. Give html the body's colour, ${bg}` })
+  }
   // The page sets no font, so Gamestage's privacy bar and links show the browser's own. Only where there are any.
   if (document.querySelector('.gs-consent, .gs-consent-footer') && /^"?times/i.test(getComputedStyle(document.body).fontFamily)) found.push({ check: 'no-font', what: 'the body sets no font, so the privacy bar and links show in the browser\'s own' })
   // The game's button styles reach Gamestage's privacy link and make a box of it.
   const link = document.querySelector('.gs-links__toggle')
   if (link && shown(link) && !/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(link).backgroundColor)) found.push({ check: 'styled-link', what: 'the game\'s button styles reach Gamestage\'s "Privacy and help" link' })
+  // An empty value drawn as a word, such as a score the server has not given yet.
+  const empty = texts.find((el) => !el.closest(NOT_THE_GAME) && /^(null|undefined|NaN|\[object Object\])$/.test(el.textContent.trim()))
+  if (empty) found.push({ check: 'empty-value', what: `the screen reads "${empty.textContent.trim()}" where a value should be` })
   // A phone's column in the middle of a computer's screen. A loading screen is meant to be a mark in the middle.
   if (vw >= 1000 && !cover) {
     const drawn = [...document.querySelectorAll('h1, h2, h3, p, img, button')].filter((el) => shown(el) && inScope(el) && !el.closest(NOT_THE_GAME)).map((el) => el.getBoundingClientRect())
@@ -326,7 +359,9 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
   }
   if (finished) {
     const pics = imgs.filter((i) => i.tagName !== 'IMG' || i.naturalWidth > 0).filter((i) => i.getBoundingClientRect().width >= 64)
-    if (!pics.some((i) => !logoHint || !(i.currentSrc || i.getAttribute('src') || '').includes(logoHint))) found.push({ check: 'no-picture', what: 'the finish shows no picture of the answer' })
+    // A scene the game draws itself is a picture too. An icon is smaller, and a logo sits in a header or a link.
+    const drawn = [...document.querySelectorAll('svg')].some((i) => shown(i) && !i.closest(`header, a, button, ${NOT_THE_GAME}`) && i.getBoundingClientRect().width >= 120 && i.getBoundingClientRect().height >= 64)
+    if (!drawn && !pics.some((i) => !logoHint || !(i.currentSrc || i.getAttribute('src') || '').includes(logoHint))) found.push({ check: 'no-picture', what: 'the finish shows no picture of the answer' })
     // The finish must hold something to do below the result: Share, Next, a
     // reason to come back. Header links (How to play) do not count.
     const board = document.querySelector('[data-guess]')

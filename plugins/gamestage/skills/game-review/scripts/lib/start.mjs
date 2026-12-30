@@ -84,6 +84,13 @@ export function firstVisit() {
     })
     if (stuck.length) found.push({ check: 'blocked-answer', what: `with the consent card open, the answers ${list(stuck)} cannot be reached even by scrolling: "${words(over)}" is in the way` })
   }
+  // The way on, such as Start. One greyed out waits for an answer, and is not judged.
+  const main = [...document.querySelectorAll('[data-gs-main], .gs-game-screen__foot button')].find((el) => shown(el) && !card.contains(el) && !el.disabled && el.getAttribute('aria-disabled') !== 'true')
+  if (main) {
+    main.scrollIntoView({ block: 'center', behavior: 'instant' })
+    for (const [box, top] of fixedBoxes) if (box.scrollTop !== top) box.scrollTo({ top, behavior: 'instant' })
+    if (card.contains(at(main, 0.5))) found.push({ check: 'blocked-answer', what: `with the consent card open, "${words(main)}" is under it. The game must leave the card's height free below its main button on this screen` })
+  }
   for (const [el, top] of before) if (el.scrollTop !== top) el.scrollTo({ top, behavior: 'instant' })
   return found
 }
