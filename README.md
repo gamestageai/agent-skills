@@ -63,7 +63,7 @@ npx gamestage@latest start
 ```
 
 Use Node 22.13 or later. Start with `npx gamestage@latest`, then pin a version
-for reproducible builds in CI, for example `npx gamestage@0.52.0 --json manifest validate gamestage.yaml`.
+for reproducible builds in CI, for example `npx gamestage@0.127.0 --json manifest validate gamestage.yaml`.
 
 ## Migrate a game
 
@@ -106,4 +106,4 @@ Documentation: <https://gamestage.ai/docs>
 
 ---
 
-Pack version 2026-12-30-1.
+Pack version 2026-12-31-2.

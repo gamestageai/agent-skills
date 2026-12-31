@@ -1,6 +1,6 @@
 # Choosing and designing the game
 
-Part of the Gamestage skill, pack version 2026-12-30-1. Read it before you suggest a format, build a new game, or add rounds and reasons to come back.
+Part of the Gamestage skill, pack version 2026-12-31-2. Read it before you suggest a format, build a new game, or add rounds and reasons to come back.
 
 ## Ask what the game is before you build one
 
@@ -71,12 +71,10 @@ rather than asking again.
 Both when one fits and when none does.** A named format on its own is an
 assertion, and nobody can disagree with an assertion.
 
-On 2026-09-08 a developer outside the team brought a game where the player
-builds a chain of players and each pick's hidden score has to be at least the
-one before. An agent read the list above, matched none of it, and told him to
-change his game. He nearly stopped there. The answer was probably right and it
-showed him nothing: not how close he was, not which single part was the
-problem, not what he could change.
+Take a game where the player builds a chain of players and each pick's hidden
+score has to be at least the one before. It matches nothing in the list above,
+and telling the developer only that shows them nothing: not how close they
+are, not which single part is the problem, not what they could change.
 
 **The drawing is required on a yes as well**, and that is the more expensive
 case rather than the polite one. A wrong format plays almost correctly until a

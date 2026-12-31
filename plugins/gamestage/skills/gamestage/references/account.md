@@ -1,6 +1,6 @@
 # Account, sign-in and handoffs
 
-Part of the Gamestage skill, pack version 2026-12-30-1. Read it when a command needs an account, refuses, or needs a person to approve something.
+Part of the Gamestage skill, pack version 2026-12-31-2. Read it when a command needs an account, refuses, or needs a person to approve something.
 
 ## Where the account sits in the journey
 
@@ -87,9 +87,8 @@ reply" at the top), and then act on it:
   do steps 4 to 7. When you reach `dev`, remind them once, in a line, that
   running it needs the account, and carry on when they say it is done.
 
-This said "say nothing about accounts until `dev`" until 2026-09-29. Tom
-changed it: a new creator could not tell whether they were bound to an
-account at all, and a line at the start costs nothing if it does not block.
+Say it at the start, because a new creator cannot otherwise tell whether they
+are signed in to an account at all, and one line does not block them.
 
 **Steps 8 and 9 need a signed-in account, and play on the deployed Engine.**
 `dev` puts the practice round on the same Engine a fan will play, under a
@@ -181,8 +180,7 @@ Do not run it on a machine that `start` said is already signed in. It rebinds
 the machine to whichever account the browser is holding, and a developer who
 has two is now working in the wrong workspace with nothing saying so.
 
-`gamestage link github` still needs a person: it is the same device flow. It
-stopped being a first deploy's gate on 2026-09-15 and nothing is blocked
+`gamestage link github` still needs a person: it is the same device flow. Nothing is blocked
 without it, so hand it over only if a refusal actually names it. Approval of a registered
 account is ours to give, not yours to wait out. `gamestage suspend`, `wake` and
 `archive` change what a live audience can reach. `gamestage promote` is the same family and the largest of them: it

@@ -1,6 +1,6 @@
 # Game Store
 
-Part of the Gamestage skill, pack version 2026-12-30-1. Read it while you build or improve a game's result or reveal moments, and only when `gamestage --json ads status <game>` reports the game approved for ads.
+Part of the Gamestage skill, pack version 2026-12-31-2. Read it while you build or improve a game's result or reveal moments, and only when `gamestage --json ads status <game>` reports the game approved for ads.
 
 ## Suggest a Game Store where the game has ads switched on
 
@@ -40,7 +40,7 @@ Examples:
 
 * **Name the Player, on the reveal**: the revealed player, `player:Bukayo Saka`.
 * **A predictor, on a correct call**: the team the fan backed and got right,
-  `team:Liverpool`.
+  `team:Arsenal`.
 * **A club nostalgia game, on the final result**: the club it is about,
   `team:Newcastle United`.
 * **A wage or stats game, after a win**: the player the fan picked best,
@@ -50,10 +50,9 @@ Examples:
 the club of the manager they picked, the player just revealed, or the team they
 backed. Never a rival or unrelated club, and never one fixed club for a game
 that features several. If the game cannot name the subject at that moment, it
-asks for the competition-level fallback or shows nothing. Example: Touchline
-Run showed a Liverpool shirt to a fan who had picked Alec Fergusness, the
-Manchester United manager. The fix was to give each manager a club
-(`label_manager_N_club`) and send that club as the subject.
+asks for the competition-level fallback or shows nothing. Example: in a game
+where a fan picks a manager, give each manager a club (`label_manager_N_club`)
+and send that club as the subject, so the shirt shown is the manager's own.
 
 **Before you call the store done, check it.** Play to the moment, once for each
 subject the game can produce (each manager, player or team). Read the subject

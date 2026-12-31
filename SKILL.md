@@ -1,13 +1,13 @@
 ---
 name: gamestage
 description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-30-1
+version: 2026-12-31-2
 ---
 
 # Gamestage
 
-Pack version 2026-12-30-1.
-Pack digest 71a6841d1ccb09cf.
+Pack version 2026-12-31-2.
+Pack digest 22332cc73b14c6eb.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -444,12 +444,10 @@ rather than asking again.
 Both when one fits and when none does.** A named format on its own is an
 assertion, and nobody can disagree with an assertion.
 
-On 2026-09-08 a developer outside the team brought a game where the player
-builds a chain of players and each pick's hidden score has to be at least the
-one before. An agent read the list above, matched none of it, and told him to
-change his game. He nearly stopped there. The answer was probably right and it
-showed him nothing: not how close he was, not which single part was the
-problem, not what he could change.
+Take a game where the player builds a chain of players and each pick's hidden
+score has to be at least the one before. It matches nothing in the list above,
+and telling the developer only that shows them nothing: not how close they
+are, not which single part is the problem, not what they could change.
 
 **The drawing is required on a yes as well**, and that is the more expensive
 case rather than the polite one. A wrong format plays almost correctly until a
@@ -799,7 +797,7 @@ open Stage's Usage, then Services, page with them: `gamestage admin features`
 is for Monterosa operators and refuses everybody else, so never run it. A
 service the plan lacks is named once, plainly, with how to get it, and never
 pushed. Build what they accept, inside the host app
-when there is one (FanApp, for example) and with the host's identity: pass the
+when there is one and with the host's identity: pass the
 host's token as `identity` to `start()`, so a fan is never asked to sign in
 twice.
 
@@ -1189,8 +1187,7 @@ it at once and does what the fan asked. Never gate a control behind a
 
 **Animate `translate`, `scale` and `opacity`, never `transform`.** The frame a
 game sits in may already centre the screen with a `transform`, and an animation
-that writes `transform` replaces it, so the screen lands off centre. A How to
-play panel did exactly that in a live game on 1 December 2026. The separate
+that writes `transform` replaces it, so the screen lands off centre. The separate
 `translate` and `scale` properties combine with the frame's own and leave it
 alone.
 
@@ -1491,9 +1488,8 @@ reply" at the top), and then act on it:
   do steps 4 to 7. When you reach `dev`, remind them once, in a line, that
   running it needs the account, and carry on when they say it is done.
 
-This said "say nothing about accounts until `dev`" until 2026-09-29. Tom
-changed it: a new creator could not tell whether they were bound to an
-account at all, and a line at the start costs nothing if it does not block.
+Say it at the start, because a new creator cannot otherwise tell whether they
+are signed in to an account at all, and one line does not block them.
 
 **Steps 8 and 9 need a signed-in account, and play on the deployed Engine.**
 `dev` puts the practice round on the same Engine a fan will play, under a
@@ -1903,9 +1899,8 @@ if (game.platform === "local" && !developing) {
 }
 ```
 
-That case is not hypothetical. Every game deployed before 2026-08-14 was in it:
-playing correctly, polling every few seconds, connected to nothing, with no
-error anywhere and a page that returned 200 to every check we had.
+Without this check a game in that state looks healthy: it plays, polls every few
+seconds and answers 200, and there is no error anywhere.
 
 **Handle the connection coming and going.** The SDK reconnects by itself when
 the tab is brought forward or the device comes back online, and it exposes no
@@ -2042,8 +2037,8 @@ uploading, naming each setting and the file it is in. Both read the source as wr
 Studio. A colour counts only as a
 literal fallback on the setting's own variable, as in
 `var(--gs-highlightMainColour, #fff)`; a variable behind it, as in
-`var(--gs-highlightMainColour, var(--gamestage-primary))`, is fine. Until 2026-09-27 a copy was
-allowed as a safety net if it equalled the file. Tom removed that the same day.
+`var(--gs-highlightMainColour, var(--gamestage-primary))`, is fine. A copy
+that equals the file is refused too.
 
 A customer's first request is always to change the wording. A game that needs an
 engineer for that is a game we run rather than one they run.
@@ -2248,8 +2243,8 @@ activity without a single line in the game**: clicks, views and submissions are
 trapped from the page itself and translated, so a game that never calls
 anything still reports. The switch is on Stage's Analytics page, or `gamestage workspace signal on`, and a paid
 plan leaves it off until somebody turns it on. It is not part of Starter. There
-is nothing to switch on in the game. Do not add a tracking library, and do not ask the human for an
-analytics account.
+is nothing to switch on in the game. **Monterosa Analytics is paused at the moment**, so tell the
+human it reports nothing yet. Do not add a tracking library unless they ask for one.
 
 What that gives them is activity. What it cannot give them is meaning. A trapped
 click knows a button was pressed and its label; it does not know the fan went
@@ -2435,7 +2430,7 @@ Examples:
 
 * **Name the Player, on the reveal**: the revealed player, `player:Bukayo Saka`.
 * **A predictor, on a correct call**: the team the fan backed and got right,
-  `team:Liverpool`.
+  `team:Arsenal`.
 * **A club nostalgia game, on the final result**: the club it is about,
   `team:Newcastle United`.
 * **A wage or stats game, after a win**: the player the fan picked best,
@@ -2445,10 +2440,9 @@ Examples:
 the club of the manager they picked, the player just revealed, or the team they
 backed. Never a rival or unrelated club, and never one fixed club for a game
 that features several. If the game cannot name the subject at that moment, it
-asks for the competition-level fallback or shows nothing. Example: Touchline
-Run showed a Liverpool shirt to a fan who had picked Alec Fergusness, the
-Manchester United manager. The fix was to give each manager a club
-(`label_manager_N_club`) and send that club as the subject.
+asks for the competition-level fallback or shows nothing. Example: in a game
+where a fan picks a manager, give each manager a club (`label_manager_N_club`)
+and send that club as the subject, so the shirt shown is the manager's own.
 
 **Before you call the store done, check it.** Play to the moment, once for each
 subject the game can produce (each manager, player or team). Read the subject
@@ -2860,8 +2854,7 @@ Do not run it on a machine that `start` said is already signed in. It rebinds
 the machine to whichever account the browser is holding, and a developer who
 has two is now working in the wrong workspace with nothing saying so.
 
-`gamestage link github` still needs a person: it is the same device flow. It
-stopped being a first deploy's gate on 2026-09-15 and nothing is blocked
+`gamestage link github` still needs a person: it is the same device flow. Nothing is blocked
 without it, so hand it over only if a refusal actually names it. Approval of a registered
 account is ours to give, not yours to wait out. `gamestage suspend`, `wake` and
 `archive` change what a live audience can reach. `gamestage promote` is the same family and the largest of them: it

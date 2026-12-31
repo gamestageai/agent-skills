@@ -1,6 +1,6 @@
 # Consent, measurement and checks
 
-Part of the Gamestage skill, pack version 2026-12-30-1. Read it before the game records anything, before its first deploy, and before you call it finished.
+Part of the Gamestage skill, pack version 2026-12-31-2. Read it before the game records anything, before its first deploy, and before you call it finished.
 
 ## Name the four moments worth measuring, and nothing else
 
@@ -10,8 +10,8 @@ activity without a single line in the game**: clicks, views and submissions are
 trapped from the page itself and translated, so a game that never calls
 anything still reports. The switch is on Stage's Analytics page, or `gamestage workspace signal on`, and a paid
 plan leaves it off until somebody turns it on. It is not part of Starter. There
-is nothing to switch on in the game. Do not add a tracking library, and do not ask the human for an
-analytics account.
+is nothing to switch on in the game. **Monterosa Analytics is paused at the moment**, so tell the
+human it reports nothing yet. Do not add a tracking library unless they ask for one.
 
 What that gives them is activity. What it cannot give them is meaning. A trapped
 click knows a button was pressed and its label; it does not know the fan went

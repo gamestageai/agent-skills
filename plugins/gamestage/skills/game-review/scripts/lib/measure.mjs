@@ -178,8 +178,16 @@ export function measure({ step, finished, logoHint, strictScroll, cover: coverSe
     const cs = getComputedStyle(el)
     const t = el.textContent.trim().replace(/\s+/g, ' ')
     const px = parseFloat(cs.fontSize)
-    // 4. Text cut off by its own box.
-    if ((cs.overflow + cs.overflowX).includes('hidden') && el.scrollWidth > el.clientWidth + 1) found.push({ check: 'clipped', what: `"${t.slice(0, 40)}" is cut off (${el.scrollWidth}px in ${el.clientWidth}px)`, el: partOf(el) })
+    // 4. Text cut off by its own box. Dots are drawn for a word a fraction of a pixel too
+    //    wide, which scrollWidth, a whole number, does not show.
+    {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const wide = range.getBoundingClientRect().width
+      const room = el.getBoundingClientRect().width - ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((sum, side) => sum + parseFloat(cs[side]), 0)
+      const dots = cs.textOverflow === 'ellipsis' && cs.overflowX !== 'visible' && wide > room + 0.05
+      if ((cs.overflow + cs.overflowX).includes('hidden') && (dots || el.scrollWidth > el.clientWidth + 1)) found.push({ check: 'clipped', what: `"${t.slice(0, 40)}" is cut off (${dots ? wide.toFixed(1) : el.scrollWidth}px in ${dots ? room.toFixed(1) : el.clientWidth}px)`, el: partOf(el) })
+    }
     // 4b. Text hidden by something drawn over it, or by a scrolling box it sits outside of:
     //     the point at its centre belongs to another element.
     {

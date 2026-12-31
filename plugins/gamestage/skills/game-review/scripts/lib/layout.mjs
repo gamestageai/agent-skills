@@ -37,7 +37,10 @@ export function layout() {
     let block = el
     while (block.parentElement && getComputedStyle(block).display === 'inline') block = block.parentElement
     const cs = getComputedStyle(block)
-    const ellipsis = cs.textOverflow === 'ellipsis' && cs.overflowX !== 'visible' && block.scrollWidth > block.clientWidth
+    // scrollWidth is a whole number, and a word a fraction of a pixel too wide is cut all the same.
+    range.selectNodeContents(block)
+    const room = block.getBoundingClientRect().width - ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((sum, side) => sum + parseFloat(cs[side]), 0)
+    const ellipsis = cs.textOverflow === 'ellipsis' && cs.overflowX !== 'visible' && (block.scrollWidth > block.clientWidth || range.getBoundingClientRect().width > room + 0.05)
     const clamped = parseInt(cs.webkitLineClamp, 10) > 0 && block.scrollHeight > block.clientHeight
     const text = { t: words(el), el: partOf(el), lines, box }
     if (ellipsis || clamped) {

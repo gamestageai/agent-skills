@@ -1,6 +1,6 @@
 # Building the page
 
-Part of the Gamestage skill, pack version 2026-12-30-1. Read it while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings.
+Part of the Gamestage skill, pack version 2026-12-31-2. Read it while you wire the page to Gamestage: a React or Vite app, loading, reconnection, returning players and the producer's settings.
 
 ## Ask where the game runs, and make it load smoothly and fast
 
@@ -280,9 +280,8 @@ if (game.platform === "local" && !developing) {
 }
 ```
 
-That case is not hypothetical. Every game deployed before 2026-08-14 was in it:
-playing correctly, polling every few seconds, connected to nothing, with no
-error anywhere and a page that returned 200 to every check we had.
+Without this check a game in that state looks healthy: it plays, polls every few
+seconds and answers 200, and there is no error anywhere.
 
 **Handle the connection coming and going.** The SDK reconnects by itself when
 the tab is brought forward or the device comes back online, and it exposes no
@@ -419,8 +418,8 @@ uploading, naming each setting and the file it is in. Both read the source as wr
 Studio. A colour counts only as a
 literal fallback on the setting's own variable, as in
 `var(--gs-highlightMainColour, #fff)`; a variable behind it, as in
-`var(--gs-highlightMainColour, var(--gamestage-primary))`, is fine. Until 2026-09-27 a copy was
-allowed as a safety net if it equalled the file. Tom removed that the same day.
+`var(--gs-highlightMainColour, var(--gamestage-primary))`, is fine. A copy
+that equals the file is refused too.
 
 A customer's first request is always to change the wording. A game that needs an
 engineer for that is a game we run rather than one they run.

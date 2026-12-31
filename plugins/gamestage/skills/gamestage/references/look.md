@@ -1,6 +1,6 @@
 # Look and assets
 
-Part of the Gamestage skill, pack version 2026-12-30-1. Read it before you build or restyle the interface, or draw any asset.
+Part of the Gamestage skill, pack version 2026-12-31-2. Read it before you build or restyle the interface, or draw any asset.
 
 ## Ask how the game should look, when you are building its interface
 
@@ -263,7 +263,7 @@ open Stage's Usage, then Services, page with them: `gamestage admin features`
 is for Monterosa operators and refuses everybody else, so never run it. A
 service the plan lacks is named once, plainly, with how to get it, and never
 pushed. Build what they accept, inside the host app
-when there is one (FanApp, for example) and with the host's identity: pass the
+when there is one and with the host's identity: pass the
 host's token as `identity` to `start()`, so a fan is never asked to sign in
 twice.
 
@@ -653,8 +653,7 @@ it at once and does what the fan asked. Never gate a control behind a
 
 **Animate `translate`, `scale` and `opacity`, never `transform`.** The frame a
 game sits in may already centre the screen with a `transform`, and an animation
-that writes `transform` replaces it, so the screen lands off centre. A How to
-play panel did exactly that in a live game on 1 December 2026. The separate
+that writes `transform` replaces it, so the screen lands off centre. The separate
 `translate` and `scale` properties combine with the frame's own and leave it
 alone.
 
