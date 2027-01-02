@@ -419,3 +419,89 @@ export async function hostCover(page, frame) {
   }
   return found
 }
+
+// Before any control is scrolled into reach, even on questions between screenshots.
+export function inView({ step, logoHint }) {
+  const findings = [], pictures = []
+  const root = document.scrollingElement ?? document.documentElement
+  const vw = root.clientWidth || innerWidth, vh = root.clientHeight || innerHeight
+  const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+  const modal = [...document.querySelectorAll('dialog:modal, [aria-modal="true"]')].find(shown)
+  const game = (el) => (!modal || modal.contains(el)) && !el.closest('.gs-boot, .gs-consent, .gs-consent-footer, [hidden]') && shown(el)
+  const part = (el) => [el.localName, ...el.classList].join('.')
+  // Only a box inside the page can cut a line. The window's edge on a long page is a fold.
+  const visible = (el, r, parent) => {
+    let { top, bottom, left, right } = r
+    for (let p = parent; p && p !== document.documentElement; p = p.parentElement) {
+      const cs = getComputedStyle(p)
+      if (cs.clip !== 'auto' || /^inset\((50|100)%/.test(cs.clipPath)) return null
+      if (cs.display !== 'inline' && (cs.overflowX !== 'visible' || cs.overflowY !== 'visible')) {
+        const b = p.getBoundingClientRect()
+        const x = b.left + p.clientLeft, y = b.top + p.clientTop
+        if (cs.overflowX !== 'visible') { left = Math.max(left, x); right = Math.min(right, x + p.clientWidth) }
+        if (cs.overflowY !== 'visible') { top = Math.max(top, y); bottom = Math.min(bottom, y + p.clientHeight) }
+      }
+      if (cs.position === 'fixed') break
+    }
+    if (parent !== el && root.scrollHeight <= vh + 1) {
+      top = Math.max(0, top)
+      bottom = Math.min(vh, bottom)
+    }
+    left = Math.max(0, left)
+    right = Math.min(vw, right)
+    if (right - left < 2 || bottom <= 0 || top >= vh || bottom <= top) return null
+    const x = (left + right) / 2
+    // A button or a label inside a fixed bar can be the part the hit test finds.
+    const bar = (y) => {
+      for (let p = document.elementFromPoint(x, y); p && !p.contains(el) && !el.contains(p); p = p.parentElement) {
+        if (/^(fixed|sticky)$/.test(getComputedStyle(p).position)) return p.getBoundingClientRect()
+      }
+    }
+    const above = bar(top + 0.5), below = bar(bottom - 0.5)
+    if (above) top = Math.max(top, above.bottom)
+    if (below) bottom = Math.min(bottom, below.top)
+    return bottom > top && top < vh && bottom > 0 ? { height: bottom - top, width: right - left } : null
+  }
+  const seen = new Map()
+  for (const el of document.querySelectorAll('img, svg, canvas')) {
+    if (!game(el) || el.closest('header, nav, footer, button, a, [role="banner"], [role="toolbar"], [role="progressbar"], .gs-glyph, .gs-game-screen__head, .icon, .logo, .bar')) continue
+    const src = el.currentSrc || el.getAttribute('src') || ''
+    if (logoHint && src.includes(logoHint)) continue
+    const r = el.getBoundingClientRect()
+    const box = visible(el, r, el.parentElement)
+    if (!box || box.width < 64) continue
+    const name = el.getAttribute('aria-label') || el.alt || el.querySelector('title')?.textContent || el.id || (!src.startsWith('data:') && src.split('/').pop()) || part(el)
+    const id = [el.localName, el.id, src.startsWith('data:') ? src.length : src, name, el.getAttribute('viewBox')].join('|')
+    seen.set(id, (seen.get(id) ?? 0) + 1)
+    // A wide logo at its own shape is thin, not squeezed.
+    // An SVG with no viewBox, or a canvas, has only the size written on it. A percentage is not a size.
+    const written = (side) => (/^\d+(\.\d+)?(px)?$/.test(el.getAttribute(side) ?? '') ? parseFloat(el.getAttribute(side)) : 0)
+    const own = el.viewBox?.baseVal?.height ? el.viewBox.baseVal
+      : el.naturalHeight ? { width: el.naturalWidth, height: el.naturalHeight }
+      : { width: written('width'), height: written('height') }
+    const ownShape = own.height > 0 && box.width / box.height <= (own.width / own.height) * 1.5
+    pictures.push({ key: `${id}|${seen.get(id)}`, name: name.slice(0, 60), el: part(el), height: box.height, width: box.width, ownShape })
+  }
+  const range = document.createRange()
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const el = n.parentElement
+    if (!n.data.trim() || !game(el) || el.closest('svg, [aria-hidden="true"]')) continue
+    range.selectNodeContents(n)
+    const lines = range.getClientRects()
+    for (const r of lines) {
+      if (r.width < 2 || r.bottom <= 0 || r.top >= vh) continue
+      const box = visible(el, r, el)
+      // A few missing pixels can be empty leading. A sliver in view is mostly off screen.
+      if (!box || box.height < r.height * 0.2 || box.height > r.height * 0.75) continue
+      // The cut may be many lines past the first words of the paragraph.
+      const words = lines.length === 1 ? n.data.trim().replace(/\s+/g, ' ') : [...n.data.matchAll(/\S+/g)].filter((m) => {
+        range.setStart(n, m.index)
+        range.setEnd(n, m.index + m[0].length)
+        return [...range.getClientRects()].some((word) => Math.abs(word.top - r.top) < 1)
+      }).map((m) => m[0]).join(' ')
+      if (words) findings.push({ check: 'cut-line', step, line: words, what: `only ${Math.round(box.height)}px of the ${Math.round(r.height)}px line "${words.slice(0, 60)}" show`, el: part(el) })
+    }
+  }
+  return { pictures, findings }
+}

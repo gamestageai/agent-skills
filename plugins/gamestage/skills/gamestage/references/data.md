@@ -1,6 +1,6 @@
 # Data and sources
 
-Part of the Gamestage skill, pack version 2026-12-31-2. Read it when the person says yes to seeing the data, or the game scores against figures.
+Part of the Gamestage skill, pack version 2026-12-31-3. Read it when the person says yes to seeing the data, or the game scores against figures.
 
 ## Ask what data the game needs, and offer the sources that exist
 
@@ -31,11 +31,10 @@ Recommend in this order, and say why:
 that never refreshes: an FPL game built that way is wrong after the next
 gameweek. Switch the source on instead.
 
-**Use ESPN's player photos and team logos in development.** For a game about
-players or teams in the NBA, WNBA, NFL, MLB or NHL, switch ESPN on for that
-league and build with its pictures from the start: every player has a photo
-and every team a logo, and colours where ESPN gives them. Never write an
-ESPN address into the page. A round worked out from the dataset carries them
+**Use ESPN's player photos and team logos in development.** Check the
+competitions listed for ESPN by `gamestage sources`. If it covers the game's
+league, switch ESPN on for that league. Use the photos, logos and colours
+it provides. Never write an ESPN address into the page. A round worked out from the dataset carries them
 as `challenge.images` (photo by board name), `challenge.teams` and
 `challenge.team_details` (`name`, `logo`, `color`, `alternate_color` by team);
 read them from there. A photo that gives the answer away, such as a mystery

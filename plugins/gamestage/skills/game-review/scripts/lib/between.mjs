@@ -7,20 +7,67 @@ export const MOVE_PX = 8
 // Runs in the page. The parts a player expects to hold still through a play: the
 // row of steps, the score line and the progress bar. Read with everything scrolled to the
 // top and then put back, so a page that scrolled, or a bar that sticks, is not a jump.
-export function fixtures() {
+export function fixtures(onScreen) {
   const found = {}
   const seen = {}
   const parts = [...document.querySelectorAll('[data-gs-component="segments"], [data-gs-component="hud"], [data-gs-component="progress-bar"], [role="progressbar"]')]
-  const scrollers = new Set([document.scrollingElement ?? document.documentElement])
-  for (const el of parts) for (let p = el.parentElement; p; p = p.parentElement) scrollers.add(p)
+  const progress = '[role="progressbar"], progress, .progress, #progress'
+  const score = '.score, #score'
+  const headers = new Set()
+  if (onScreen) {
+    // A player's scroll to reach the button precedes the measurement.
+    onScreen.scrollIntoView?.({ block: 'nearest', behavior: 'instant' })
+    const add = (el) => {
+      if (!parts.some((p) => p.contains(el))) parts.push(el)
+    }
+    for (const el of document.querySelectorAll(`${progress}, ${score}, .question-number`)) add(el)
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!/^(?:(?:question|q)(?:\b|\d)|score\b)/i.test(n.data.trim())) continue
+      const el = n.parentElement
+      if (/^score\b/i.test(n.data.trim())) { add(el); continue }
+      if (!/^(?:question|q)\s*\d+/i.test(el.textContent.trim())) continue
+      add(el)
+      // The marks above a question number can leave the screen while the words still fit.
+      const label = el.getBoundingClientRect()
+      if (!label.height || label.top > innerHeight / 3) continue
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        const r = p.getBoundingClientRect()
+        if (r.height > innerHeight / 4) break
+        if (p.childElementCount < 2 || r.top >= label.top) continue
+        headers.add(p)
+        add(p)
+        break
+      }
+    }
+  }
+  const scrollers = new Set()
+  if (!onScreen) {
+    scrollers.add(document.scrollingElement ?? document.documentElement)
+    for (const el of parts) for (let p = el.parentElement; p; p = p.parentElement) scrollers.add(p)
+  }
   const before = [...scrollers].filter((el) => el.scrollTop).map((el) => [el, el.scrollTop])
   for (const [el] of before) el.scrollTo({ top: 0, behavior: 'instant' })
   for (const el of parts) {
     const r = el.getBoundingClientRect()
     if (r.width < 2 || r.height < 2 || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('.gs-boot, .gs-consent')) continue
-    const kind = el.dataset.gsComponent ?? 'progress-bar'
+    const label = el.matches(score) || /^score/i.test(el.textContent.trim()) ? 'score' : 'question number'
+    const kind = el.dataset.gsComponent ?? (el.matches(progress) ? 'progress-bar' : headers.has(el) ? 'question header' : label)
     seen[kind] = (seen[kind] ?? 0) + 1
-    found[seen[kind] > 1 ? `${kind} ${seen[kind]}` : kind] = Math.round(r.top)
+    const name = seen[kind] > 1 ? `${kind} ${seen[kind]}` : kind
+    if (!onScreen) {
+      found[name] = Math.round(r.top)
+      continue
+    }
+    let top = 0, bottom = innerHeight
+    for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+      if (getComputedStyle(p).overflowY === 'visible') continue
+      const edge = p.getBoundingClientRect().top + p.clientTop
+      top = Math.max(top, edge)
+      bottom = Math.min(bottom, edge + p.clientHeight)
+    }
+    const visible = Math.max(0, Math.min(bottom, r.bottom) - Math.max(top, r.top))
+    found[name] = { top: Math.round(r.top), height: Math.round(r.height), visible: Math.round(visible), whole: visible >= r.height - 0.5 && r.left >= 0 && r.right <= innerWidth }
   }
   for (const [el, top] of before) el.scrollTo({ top, behavior: 'instant' })
   return found
@@ -95,9 +142,6 @@ export function shifted(last, now, seen, { result = false } = {}) {
     const start = Math.min(...now.answers.map((a) => a.top))
     if (seen.start !== undefined && Math.abs(seen.start - start) > LINE_PX) found.push({ check: 'answers-moved', what: `the answers start ${by(seen.start, start)} from where they started before: keep room for the longest question, so they start in one place` })
     seen.start = start
-    // A thumb still on the last screen's button would press this answer.
-    const under = last?.main && now.answers.find((a) => Math.min(a.bottom, last.main.bottom) - Math.max(a.y, last.main.y) > MOVE_PX && Math.min(a.right, last.main.right) - Math.max(a.x, last.main.x) > MOVE_PX)
-    if (under) found.push({ check: 'answer-under-button', what: `the answer "${under.said.slice(0, 40)}" is where "${last.main.said}" was on the screen before, so a double tap picks it` })
   }
   // Every answer is still on the screen: the question is marked, or the next one has the same answers. Either way each keeps its place.
   // A result may list the answers again, in places of its own.
@@ -122,4 +166,62 @@ export async function runningClock() {
   const after = read()
   const clock = [...before].find(([el, n]) => after.has(el) && after.get(el) < n && n - after.get(el) <= 4)
   return clock ? [{ check: 'clock-behind-notice', what: `a clock runs while the privacy notice is still open (${clock[1]} to ${after.get(clock[0])} seconds), so a new player loses time to it` }] : []
+}
+
+// A later step may be the first to show the picture at its proper height.
+export function squeezed(samples) {
+  const tallest = new Map()
+  for (const { pictures } of samples) for (const p of pictures) {
+    tallest.set(p.key, Math.max(tallest.get(p.key) ?? 0, p.height))
+  }
+  for (const { pictures, step, findings } of samples) for (const p of pictures) {
+    const full = tallest.get(p.key)
+    if (p.height * 3 >= full && !(p.height < 24 && p.width > 120 && !p.ownShape)) continue
+    const then = full > p.height ? ` and reaches ${Math.round(full)}px in the same play` : ` for a width of ${Math.round(p.width)}px`
+    findings.push({ check: 'squeezed-picture', step, what: `"${p.name}" is only ${Math.round(p.height)}px high${then}`, el: p.el })
+  }
+}
+
+export function pageMoved(before, after) {
+  for (const [name, part] of Object.entries(before)) {
+    const now = after[name]
+    if (part.whole && now && !now.whole && now.top < part.top) {
+      return [{ check: 'page-moved', what: `the ${called(name)} moves ${part.top - now.top}px up when the answer is marked, leaving ${now.visible}px of ${now.height}px in sight` }]
+    }
+  }
+  return []
+}
+
+// A second locator click would wait for a disabled answer to become pressable.
+export async function doubleTap(page, frame, button, phone) {
+  const box = await button.boundingBox()
+  if (!box) return null
+  const point = await button.evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    const x = r.left + r.width / 2, y = r.top + r.height / 2
+    return el.contains(document.elementFromPoint(x, y)) && { x, y, said: el.innerText.trim() }
+  })
+  if (!point) return null
+  const x = box.x + box.width / 2, y = box.y + box.height / 2
+  const tap = () => phone ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)
+  const choice = ({ x, y, index, said: expected }) => {
+    const selector = '[data-gs-choice], [role="radio"], button[aria-pressed], input[type="radio"]'
+    const answers = [...document.querySelectorAll(selector)]
+    // Marking the answer may move it away from the tap.
+    const el = index === undefined ? document.elementFromPoint(x, y)?.closest(selector) : answers[index]
+    if (!el) return null
+    const picked = el.matches(':checked, [aria-checked="true"], [aria-pressed="true"], [aria-selected="true"], [data-selected="true"], [data-state="selected"], .selected, .picked')
+    const said = (el.innerText || el.getAttribute('aria-label') || el.value || el.dataset.gsChoice || '').trim().slice(0, 40)
+    if (index !== undefined) return picked && said === expected
+    return { index: answers.indexOf(el), picked, said }
+  }
+  const started = Date.now()
+  await tap()
+  await page.waitForTimeout(120)
+  const before = await frame.evaluate(choice, point)
+  if (!before || before.picked || Date.now() - started > 350) return []
+  await tap()
+  const picked = await frame.waitForFunction(choice, before, { timeout: 200 }).then(() => true, () => false)
+  if (!picked) return []
+  return [{ check: 'answer-under-button', what: `a double tap on "${point.said}" picks the answer "${before.said}"` }]
 }

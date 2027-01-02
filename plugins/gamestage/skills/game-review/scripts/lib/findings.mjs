@@ -3,15 +3,19 @@
 /** Every state, by the name a report uses. */
 export const STATES = ['Loading', 'No round open', 'Round open with nothing in it', 'Already played today', 'Slow connection', 'Failed load', 'Reload in the middle of a play', 'Return visit']
 
+// A line can lose a different number of pixels each time it appears.
+const keyOf = (f, size) => f.line ? `${f.check}|${size.split('x')[0]}|${f.line}` : `${f.check}|${f.what}`
+
 /** Groups the same finding at several steps into one: [{ check, what, where, els }]. `els`: the parts of the page it is about, so a later version's findings can be matched whatever their words say. */
 export function groupFindings(report) {
   const grouped = new Map()
   for (const r of report)
-    for (const { el, ...f } of r.findings) {
-      const k = `${f.check}|${f.what}`
+    for (const { el, step, ...f } of r.findings) {
+      const k = keyOf(f, r.size)
       const g = grouped.get(k) ?? { ...f, where: [] }
       if (el) g.els = [...new Set([...(g.els ?? []), el])]
-      g.where.push(`${r.size} ${r.scenario}/${r.step}`)
+      const where = `${r.size} ${r.scenario}/${step ?? r.step}`
+      if (!step || !g.where.includes(where)) g.where.push(where)
       grouped.set(k, g)
     }
   // A control covering many others is one fault: "Guess covers 19 keys".
@@ -40,8 +44,8 @@ export function groupFindings(report) {
  */
 export function sortFindings(report) {
   const findings = groupFindings(report.filter((r) => !r.doubt))
-  const sure = new Set(findings.map((f) => `${f.check}|${f.what}`))
-  const unsure = groupFindings(report.filter((r) => r.doubt)).filter((f) => !sure.has(`${f.check}|${f.what}`))
+  const sure = new Set(findings.map((f) => keyOf(f, f.where[0])))
+  const unsure = groupFindings(report.filter((r) => r.doubt)).filter((f) => !sure.has(keyOf(f, f.where[0])))
   return { findings, unsure }
 }
 
@@ -69,7 +73,10 @@ export function toMarkdown({ url, report, findings, unsure, notChecked, leftOut,
   const checked = report.some((r) => !r.doubt)
   const nothing = unsure.length ? 'Nothing certain.' : !checked ? 'Nothing was checked.' : notChecked.length ? 'Nothing found in what was checked.' : 'Nothing found.'
   const lines = [`# ${title}`, '', url, '', findings.length ? `${findings.length} finding${findings.length > 1 ? 's' : ''}.` : nothing, '']
-  const list = (faults) => faults.forEach((f, i) => lines.push(`${i + 1}. **${f.check}**: ${f.what}. Seen at ${f.where.length} step${f.where.length > 1 ? 's' : ''}: ${firstFew(f.where, 4)}.`))
+  const list = (faults) => faults.forEach((f, i) => {
+    const where = ['cut-line', 'squeezed-picture', 'page-moved'].includes(f.check) ? f.where.join(', ') : firstFew(f.where, 4)
+    lines.push(`${i + 1}. **${f.check}**: ${f.what}. Seen at ${f.where.length} step${f.where.length > 1 ? 's' : ''}: ${where}.`)
+  })
   list(findings)
   if (unsure.length) {
     if (findings.length) lines.push('')

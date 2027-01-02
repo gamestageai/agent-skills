@@ -1,13 +1,16 @@
 ---
 name: gamestage
-description: "Compose fan experiences with Gamestage: games, predictions, quizzes and fan dashboards built in your AI coding agent, then published on Monterosa Interaction Cloud with scoring on a server and content managed in Monterosa Studio. Use when someone wants to build, port or publish a fan game or fan experience, when a gamestage.yaml is present, or when Gamestage is mentioned."
-version: 2026-12-31-2
+description: "Helps creators build, test and publish fan games with Gamestage or adapt an existing browser game. Applies when a creator mentions Gamestage or the project contains gamestage.yaml."
+metadata:
+  author: Gamestage
+  tags: "gamestage, fan games, quizzes, predictions"
+version: 2026-12-31-3
 ---
 
 # Gamestage
 
-Pack version 2026-12-31-2.
-Pack digest 22332cc73b14c6eb.
+Pack version 2026-12-31-3.
+Pack digest 90ead0a675bdc4cc.
 
 Gamestage takes a game that works in a browser and moves its answers, scoring,
 locks and settlement behind an Engine the fan cannot edit. The creator keeps the
@@ -15,6 +18,8 @@ interface.
 
 You do the migration. The `gamestage` CLI inspects, serves and proves; it does
 not edit the creator's source. The judgement and the code changes are yours.
+
+In a shell, check for updates first. See `references/install.md` or the same instructions at https://gamestage.ai/agent.md.
 
 ## First, work out where you are running
 
@@ -127,9 +132,8 @@ have told you what they want to do with Gamestage.
      once that a real dataset can replace them, and offer the same list.
    - **A played game with result emails off** (`organisation.resultEmailsOff`,
      or `result-emails-off` advice): ask its line once, and on a yes give its `how`.
-   - **Once you know which game, and before you build anything**, run
-     `npx gamestage@latest org context` and build the way it says (see "Read
-     your organisation's integration context first" below).
+   - **If signed in**, run `npx gamestage@latest org context` once you know
+     which game to build. Follow the organisation's integration context.
 
 Skip the question only when their first message already answered it ("take my
 quiz in ./quiz to production", or "I want to make a game", which is a new one).
@@ -161,18 +165,13 @@ Play button, in a new tab: Claude shows no other site inside the chat.
 
 ## Running the CLI
 
-**`npx gamestage@latest <command>`.** Nothing needs installing first.
-
-**There is no `gamestage` on your PATH and you should not go looking for one.**
-Every command below is written bare for reading; prefix each with `npx
-gamestage@latest`, or once per session:
+**Run `npx gamestage@latest <command>`.** This works even when there is
+no `gamestage` on your PATH. For the commands below, replace `gamestage`
+with `npx gamestage@latest` or set this alias for the session.
 
 ```
 alias gamestage="npx gamestage@latest"
 ```
-
-Written because an agent once built a whole game and stopped at "the `gamestage`
-executable is not currently available on the shell's PATH".
 
 **An answer with `update`, or an error coded `update_required`, means this CLI
 is stale:** say so in one line, then rerun through `npx gamestage@latest`.
@@ -180,10 +179,12 @@ is stale:** say so in one line, then rerun through `npx gamestage@latest`.
 ## Start a new game: create, dev, deploy, Studio
 
 ```
-gamestage org context          your organisation's integration context: read it first
+gamestage org context          if signed in, read your organisation's integration context
 gamestage formats              what each format is and what it keeps secret
 gamestage create               asks the format and the name, makes the game's folder
                                and writes a starter practice/round.yaml
+gamestage login                sign in or create an account if signed out
+gamestage manifest register    register the game if create skipped registration
 gamestage dev --serve          plays practice/round.yaml; then `look --tap "Play"` screenshots it
 gamestage verify               proves the Engine decides the outcome, not the page
 gamestage deploy <game> --dir .  puts this folder online, with no round yet
@@ -197,7 +198,7 @@ offer to put their round live yourself (`round push`, or `push_round` in a chat;
 **Never send a creator to Studio, or to set up a browser, the desktop app or an extension.** Find
 a fault with the tools you have: "When a game will not load, or shows the wrong thing".
 
-**Read your organisation's integration context first.** Run
+**If signed in, read your organisation's integration context first.** Run
 `gamestage org context`, or read `integration.md` in the game's folder. If
 there is one, build the way it says: SDK version, sign-in, analytics, consent,
 libraries. Where it and this skill disagree about how the game fits the
@@ -377,9 +378,7 @@ the values itself would need every value, and every value is the answer.
 
 ## Read these when the task needs them
 
-The rest of the instructions are in `references/`, beside this file. Read one when
-its moment comes, not before. A section named in this file that is not in it is in
-one of these.
+Read the relevant file in `references/`. The full pack at https://gamestage.ai/agent.md includes every section.
 
 | File | Read it | Sections |
 | --- | --- | --- |

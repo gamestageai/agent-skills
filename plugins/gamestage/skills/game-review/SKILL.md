@@ -1,12 +1,12 @@
 ---
 name: game-review
 description: >
-  Review one finished or running browser game and report whether it is any good: scores for play
-  and interface, the evidence behind each, and at most ten fixes in order. Also runs a quick check
-  that finds covered buttons, cut-off text and text too small to read. Works on any browser game,
-  with or without Gamestage, and changes nothing in it. Use when someone asks "is my game any
-  good", "review this game", "check my game before I share it", "why is nobody playing this
-  twice", "gameplay review" or "UX review of my game". Not for building, fixing or deploying a game.
+  Reviews a browser game before sharing or after launch. Scores gameplay and
+  interface design, reports the evidence and suggests up to ten fixes in order.
+  Checks for covered buttons, clipped lines, squeezed pictures, small type and accidental picks without editing the game.
+metadata:
+  author: Gamestage
+  tags: "browser games, game review, usability"
 ---
 
 # Review a game
@@ -22,6 +22,14 @@ model. Paths are relative to this skill's folder.
 node scripts/quick-check.mjs --url https://example.com/my-game/
 node scripts/quick-check.mjs --folder ./my-game/dist
 ```
+
+It checks for covered controls, small type and clipped text, including a line cut through by a
+scrolling box or a fixed or sticky bar (`cut-line`). It checks for a picture squeezed to a strip
+(`squeezed-picture`), including while the privacy notice is open. With quiz moves it checks each
+question and the result before scrolling, watches for progress or the score slipping out of view
+when an answer is marked (`page-moved`), and reports a quick second tap on Start or Next only if it
+picks an answer (`answer-under-button`). The finish play cycles through the answer positions to
+see more of the feedback a player can get.
 
 It also looks at the screens a player meets **outside play**: loading, no round open, a round open
 with nothing in it, already played today, a slow connection, a failed load and its retry, a reload in

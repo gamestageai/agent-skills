@@ -1,6 +1,6 @@
 # Consent, measurement and checks
 
-Part of the Gamestage skill, pack version 2026-12-31-2. Read it before the game records anything, before its first deploy, and before you call it finished.
+Part of the Gamestage skill, pack version 2026-12-31-3. Read it before the game records anything, before its first deploy, and before you call it finished.
 
 ## Name the four moments worth measuring, and nothing else
 
@@ -149,9 +149,8 @@ asked.
   `gamestage ads request <game>` or from Stage.
 
 **Products follow the teams the round names**, by full name (`team:Buffalo
-Bills`, not `BUF`), at most five per request. Teams outside the Premier League,
-such as NFL and NBA teams, work too: request with `--countries "United States"`
-and they are searched in the US catalogue only. A team the game has never named
+Bills`, not `BUF`), at most five per request. For an audience in the US,
+use `--countries "United States"`. A team the game has never named
 shows products from the night after it first asks, because the catalogue is
 searched overnight.
 

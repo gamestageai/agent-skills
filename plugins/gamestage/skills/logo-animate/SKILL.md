@@ -1,13 +1,12 @@
 ---
 name: logo-animate
 description: >
-  Animate a logo, mark or icon so it plays in once on load, loops as a loader, or moves while an
-  app is busy (a web component you switch on and off). Keeps the brand's own shapes, colours,
-  letters and font: traces a PNG into SVG when there is no vector file, and finds the font of its
-  words. Makes a new title logo only when there is no mark to start from. Use when someone asks to
-  "animate this logo", "make a loader from our icon", "an intro animation", "a splash logo", "an
-  animated mark", "a busy indicator with our mascot", or "a logo for my game", including
-  for a Gamestage game.
+  Animates a logo, mark or icon for an intro, a looping loader or a busy
+  indicator. Works from SVG or traces a PNG. Creates a title logo when the
+  creator has no mark.
+metadata:
+  author: Gamestage
+  tags: "logo, animation, SVG"
 ---
 
 # Animate a logo

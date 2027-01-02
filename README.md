@@ -49,8 +49,7 @@ Or install the skill for your coding agent:
 npx skills add gamestageai/agent-skills
 ```
 
-That writes `SKILL.md` into your coding agent's instructions. The site serves the
-same file, if you would rather install from there:
+This installs `SKILL.md` and its reference files. You can also install them from the site.
 
 ```sh
 npx skills add https://gamestage.ai/skill
@@ -106,4 +105,4 @@ Documentation: <https://gamestage.ai/docs>
 
 ---
 
-Pack version 2026-12-31-2.
+Pack version 2026-12-31-3.

@@ -27,6 +27,7 @@ export async function pastStart(frame, { waitMs = 3000, firstVisit = null } = {}
   }
   if (!ready) {
     await consent(500)
+    if (await reject.isVisible()) await reject.click({ timeout: 1000 }).catch(() => {})
     return false
   }
   await play.click({ force: true, timeout: 5000 })
@@ -35,6 +36,31 @@ export async function pastStart(frame, { waitMs = 3000, firstVisit = null } = {}
   await reject.click({ timeout: 2000 }).catch(() => {})
   await frame.waitForTimeout(1500)
   return true
+}
+
+/** A button outside the consent card whose name begins as a Start does, so "How to play" is never one. */
+export const namedStart = (frame) => frame.locator('button:not(.gs-consent button)').and(frame.getByRole('button', { name: /^(start|play|begin|go|continue)\b/i })).filter({ visible: true }).first()
+
+/** A game's own way from its opening screen to play: its main button, or else one named so. Gamestage's start screen is passed before this. */
+export async function startButton(frame) {
+  const main = frame.locator('[data-gs-main]:not(:disabled):not(.gs-consent *)').filter({ visible: true }).first()
+  return (await main.count()) ? main : namedStart(frame)
+}
+
+// Runs in the page, with the consent notice open. Gamestage's notice is a strip along the foot of the screen with
+// Accept and Reject alike. A game that draws its own, or restyles ours, can make one answer the easy one.
+export function unequalNotice() {
+  const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getBoundingClientRect().height > 2
+  const buttons = [...document.querySelectorAll('button')].filter(shown)
+  const reject = buttons.find((b) => b.matches('.gs-consent__reject') || (b.closest('.gs-consent') && /^reject/i.test(b.innerText.trim())))
+  const accept = reject && buttons.find((b) => b.matches('.gs-consent__accept') || (b.closest('.gs-consent') === reject.closest('.gs-consent') && /^accept/i.test(b.innerText.trim())))
+  if (!accept) return []
+  const look = (el) => { const c = getComputedStyle(el); return [c.backgroundColor, c.backgroundImage, c.color, c.borderTopColor, c.borderTopWidth, c.fontSize, c.fontWeight, Math.round(el.getBoundingClientRect().height)].join() }
+  // A game can borrow our buttons' names without the box round them.
+  const box = reject.closest('.gs-consent')
+  const gap = box ? Math.round(innerHeight - box.getBoundingClientRect().bottom) : 0
+  const wrong = [look(accept) !== look(reject) && 'Accept and Reject do not look the same', gap > 1 && `the notice floats ${gap}px above the foot of the screen`].filter(Boolean)
+  return wrong.length ? [{ check: 'consent-notice', what: `${wrong.join(', and ')}. Use Gamestage's own privacy notice, and do not draw or restyle one` }] : []
 }
 
 // Every other check runs after the consent card is refused, so a card that pushes
@@ -68,6 +94,14 @@ export function firstVisit() {
   const greyed = [...document.querySelectorAll('button:disabled, button[aria-disabled="true"]')].find((b) => shown(b) && !answers.includes(b) && b.contains(at(b, 0.5)))
   const out = greyed && [...questions.values()].find((els) => !els.some((el) => [0.1, 0.5, 0.9].some((part) => el.contains(at(el, part)))))
   const found = out ? [{ check: 'blocked-answer', what: `with the consent card open, none of the answers ${list(out)} is on screen and "${words(greyed)}" is greyed out, so a new player is stuck` }] : []
+  // Whole answers in view and the rest wholly out of it looks like a question with fewer answers. A cut one shows there is more to scroll to.
+  const seen = (el) => [0.1, 0.5, 0.9].filter((part) => el.contains(at(el, part))).length
+  for (const els of questions.values()) {
+    const gone = els.filter((el) => !seen(el))
+    if (els.length <= 6 && gone.length && gone.length < els.length && els.every((el) => seen(el) % 3 === 0)) {
+      found.push({ check: 'blocked-answer', what: `with the consent card open, the answers ${list(gone)} are out of sight and nothing shows there are more than ${els.length - gone.length}` })
+    }
+  }
   const before = [...document.querySelectorAll('*')].map((el) => [el, el.scrollTop])
   // A script can scroll a box with hidden overflow and a player cannot, so those are put back each time.
   const hidden = (el) => ['hidden', 'clip'].includes(getComputedStyle(el).overflowY)

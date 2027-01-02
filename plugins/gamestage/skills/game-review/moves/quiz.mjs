@@ -8,8 +8,8 @@
 //
 // Found by role, never by class: an answer is a radio, or a button with
 // aria-pressed, and the next step is the last enabled button that is not one.
-// It picks the first answer, because the right ones never reach a page. Where a pick
-// has to be sent with a button of its own (Shoot, Lock it in), that is pressed too.
+// The right answers never reach the page. Varying the pick on the way to the
+// finish gives a better chance of seeing both right and wrong feedback.
 //
 // Given the questions with --answer, as the JSON of a practice quiz's questions
 // ([{ "question", "options": [...], "answer": "a" }]), two more scenarios play to
@@ -34,7 +34,8 @@ async function settle(frame, ms = 600) {
 
 const answers = (frame) => frame.locator(ANSWER).filter({ visible: true })
 const nickname = (frame) => frame.getByRole('textbox').filter({ visible: true }).first()
-const start = (frame) => frame.getByRole('button', { name: /start|play|continue/i }).filter({ visible: true }).first()
+// Never "How to play", which can stand before Start.
+const start = (frame) => frame.getByRole('button', { name: /^(?!how\b).*(start|play|continue)/i }).filter({ visible: true }).first()
 
 /** Said when the loading screen is still over the game, because the page under it can look finished to a script. */
 async function coveredBy(frame) {
@@ -50,7 +51,9 @@ async function coveredBy(frame) {
  */
 async function toQuestion(frame) {
   const giveUpAt = Date.now() + 30_000
-  while (!(await answers(frame).count())) {
+  for (;;) {
+    const count = await answers(frame).count()
+    if (count) return count
     if (Date.now() > giveUpAt) throw new Error(`No question came within 30 seconds of starting.${await coveredBy(frame)}`)
     // The privacy notice can lie over Start, and it opens on a first visit only.
     const reject = rejectButton(frame)
@@ -62,32 +65,34 @@ async function toQuestion(frame) {
   }
 }
 
-async function answer(frame, look) {
-  await answers(frame).first().click({ timeout: 10000 })
+async function answer(frame, look, { chosen = answers(frame).first(), step, showPick = false } = {}) {
+  const marked = await look?.pressing?.(chosen, step)
+  await chosen.click({ timeout: 10000 })
   await settle(frame, 900)
-  await send(frame, look)
-}
+  await marked?.()
 
-/** Presses the game's own button for sending a pick, if it has one: the one main button on screen that is not the way on. */
-async function send(frame, look) {
   // A quiz that sends a pick at once may be on its result by now, and that screen's buttons are not for sending.
   if (!(await answers(frame).count())) return
   // Choice draws a send button of its own, "Lock it in", when the game gives it none.
   const main = frame.locator('[data-gs-part="commit"], [data-gs-main], .gs-game-screen__foot button').filter({ visible: true }).last()
   if (!(await main.isVisible()) || ONWARD.test(await main.innerText())) return
-  await look?.('picked')
+  if (showPick) await look?.('picked')
+  const sent = await look?.pressing?.(main, step)
   // A click waits for the button to be ready: a game can hold the first one until the server has opened the round.
   await main.click({ timeout: 5000 }).catch(() => {})
   await settle(frame, 900)
+  await sent?.()
 }
 
-/** Next, or the last question's way to the score. False when there is no question left. */
-async function next(frame) {
+async function next(frame, look) {
   const on = frame.getByRole('button', { name: ONWARD }).filter({ visible: true }).last()
   // A quiz may move on by itself once a pick is sent, and then there is nothing to press.
-  if (await on.waitFor({ timeout: 4000 }).then(() => true, () => false)) await on.click({ timeout: 10000 })
+  if (await on.waitFor({ timeout: 4000 }).then(() => true, () => false)) {
+    if (look?.next && await on.isEnabled()) await look.next(on)
+    else await on.click({ timeout: 10000 })
+  }
   await settle(frame, 900)
-  return (await answers(frame).count()) > 0
+  return answers(frame).count()
 }
 
 /** The questions given with --answer. Null when none were given. */
@@ -178,18 +183,16 @@ async function answerAll(frame, list, pick, look = async () => {}) {
     }
     for (const n of (await frame.evaluate(() => document.body.innerText)).match(/\d+/g) ?? []) seen.add(n)
     if (done.size < 2) await look(`question ${done.size + 1}`)
-    else await look.peek?.()
+    else await look.peek?.(`question ${done.size + 1}`)
     const i = list.indexOf(q)
     const option = pick(q, i)
     const chosen = await choiceFor(frame, q, option)
     if (!chosen) throw new Error(`The answer "${option}" is not among the choices for "${q.question}".`)
-    await chosen.click({ timeout: 10000 })
-    await settle(frame, 900)
-    await send(frame)
+    await answer(frame, look, { chosen, step: `answer ${done.size + 1}` })
     done.add(i)
     // The first two answers and the question between them: enough to see a screen jump.
     if (done.size <= 2) await look(`answer ${done.size}`)
-    else await look.peek?.()
+    else await look.peek?.(`answer ${done.size}`)
     // A quiz may move on by itself; otherwise press Next, or the way to the score.
     if (!(await shownQuestion(frame, list, done)) && (await answers(frame).count())) await next(frame).catch(() => {})
   }
@@ -241,8 +244,8 @@ export const scenarios = [
     steps: [
       { name: 'first-screen', label: 'First screen', run: async ({ frame }) => start(frame).waitFor({ timeout: 15000 }) },
       { name: 'question', label: 'The first question', run: async ({ frame }) => toQuestion(frame) },
-      { name: 'answered', label: 'An answer picked and marked', run: async ({ frame }) => answer(frame) },
-      { name: 'second-question', label: 'The second question', run: async ({ frame }) => void (await next(frame)) },
+      { name: 'answered', label: 'An answer picked and marked', run: async ({ frame, look }) => answer(frame, look) },
+      { name: 'second-question', label: 'The second question', run: async ({ frame, look }) => void (await next(frame, look)) },
       {
         name: 'reload',
         label: 'Reloaded on the second question, then carried on',
@@ -262,11 +265,15 @@ export const scenarios = [
         label: 'Every question answered: the result',
         settleMs: 1800,
         run: async ({ frame, look }) => {
-          await toQuestion(frame)
+          let count = await toQuestion(frame)
           for (let i = 0; i < MAX_QUESTIONS; i++) {
-            // Look once before confirmation, even when a known answer leaves out the play scenario.
-            await answer(frame, i === 0 ? look : undefined)
-            if (!(await next(frame))) return
+            await look?.peek?.(`question ${i + 1}`)
+            const chosen = answers(frame).nth(i % count)
+            const step = `answer ${i + 1}`
+            await answer(frame, look, { chosen, step, showPick: i === 0 })
+            await look?.peek?.(step)
+            count = await next(frame)
+            if (!count) return
           }
           throw new Error(`Still on a question after ${MAX_QUESTIONS}.`)
         },

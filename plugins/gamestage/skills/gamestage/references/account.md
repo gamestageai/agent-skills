@@ -1,6 +1,6 @@
 # Account, sign-in and handoffs
 
-Part of the Gamestage skill, pack version 2026-12-31-2. Read it when a command needs an account, refuses, or needs a person to approve something.
+Part of the Gamestage skill, pack version 2026-12-31-3. Read it when a command needs an account, refuses, or needs a person to approve something.
 
 ## Where the account sits in the journey
 
@@ -12,7 +12,7 @@ work needs nobody. You may meet registration in the middle and approval at the
 end, and both are a sentence to the developer rather than a stop.
 
 ```
-human   1  install the tool and this pack  npx skills add, or the installer
+human   1  install this pack               npx skills add, or the installer
 human   2  register, if they have not      gamestage login                   may come later
 ─────────── from here the work is yours ───────────────────────────────────────────
 agent   3  orient                          gamestage start                   no account
